@@ -12,13 +12,13 @@ spring:
       config:
         file-extension: yaml
         shared-configs: # 共享配置
-          - dataId: shared-spring.yaml # 共享spring配置
-          - dataId: shared-redis.yaml # 共享redis配置
-          - dataId: shared-mybatis.yaml # 共享mybatis配置
-          - dataId: shared-logs.yaml # 共享日志配置
-          - dataId: shared-feign.yaml # 共享feign配置
-          - dataId: shared-mq.yaml # 共享mq配置
-          - dataId: shared-xxljob.yaml # 共享mq配置
+          - dataId: shared-spring-dev.yaml # 共享spring配置
+          - dataId: shared-redis-dev.yaml # 共享redis配置
+          - dataId: shared-mybatis-dev.yaml # 共享mybatis配置
+          - dataId: shared-logs-dev.yaml # 共享日志配置
+          - dataId: shared-feign-dev.yaml # 共享feign配置
+          - dataId: shared-mq-dev.yaml # 共享mq配置
+          - dataId: shared-xxljob-dev.yaml # 共享mq配置
 tj:
   swagger:
     enable: true

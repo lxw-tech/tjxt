@@ -17,6 +17,11 @@ import static com.tianji.common.constants.Constant.*;
 public class RequestIdRelayFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        String method1 = exchange.getRequest().getMethodValue();
+        String path1 = exchange.getRequest().getPath().value();
+        String antPath1 = method1 + ":" + path1;
+        System.out.println("【鉴权过滤器】antPath="+antPath1);
+        //System.out.println("【鉴权过滤器】是否白名单="+isExcludePath(antPath1));
         // 1.生成 RequestId
         String requestId = UUID.randomUUID().toString(true);
         // 2.保存到日志变量池

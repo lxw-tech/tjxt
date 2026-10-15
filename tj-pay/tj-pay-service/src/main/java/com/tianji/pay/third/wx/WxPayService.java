@@ -11,6 +11,7 @@ import com.tianji.pay.third.model.PrepayResponse;
 import com.tianji.pay.third.model.RefundResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -18,6 +19,7 @@ import java.time.LocalDateTime;
 @Slf4j
 @Service(PayConstants.WX_CHANNEL_CODE)
 @RequiredArgsConstructor
+@ConditionalOnBean(WxPayClient.class)
 public class WxPayService implements IPayService {
 
     private final WxPayClient wxPayClient;

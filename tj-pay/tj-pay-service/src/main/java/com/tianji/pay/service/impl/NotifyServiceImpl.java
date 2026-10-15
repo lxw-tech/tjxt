@@ -34,6 +34,7 @@ import com.wechat.pay.contrib.apache.httpclient.notification.NotificationHandler
 import com.wechat.pay.contrib.apache.httpclient.notification.NotificationRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
@@ -45,14 +46,22 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class NotifyServiceImpl implements INotifyService {
-    private final CertificatesManager certificatesManager;
+    private CertificatesManager certificatesManager;
     private final WxPayProperties properties;
     private final IPayOrderService payOrderService;
     private final RabbitMqHelper rabbitMqHelper;
     private final IRefundOrderService refundOrderService;
 
+    @Autowired(required = false)
+    public void setCertificatesManager(CertificatesManager certificatesManager) {
+        this.certificatesManager = certificatesManager;
+    }
+
     @Override
     public void handleWxPayNotify(NotificationRequest request) {
+        if (certificatesManager == null) {
+            throw new BizIllegalException("微信支付未启用，请检查微信支付证书配置");
+        }
         log.info("收到微信支付通知：{}", request.getBody());
         // 1.尝试校验微信通知请求参数，安全校验
         Notification notification = checkWxNotifyRequest(request);
@@ -92,6 +101,9 @@ public class NotifyServiceImpl implements INotifyService {
 
     @Override
     public void handleWxPayRefundNotify(NotificationRequest request) {
+        if (certificatesManager == null) {
+            throw new BizIllegalException("微信支付未启用，请检查微信支付证书配置");
+        }
         log.info("收到微信退款通知：{}", request.getBody());
         // 1.尝试校验微信通知请求参数，安全校验
         Notification notification = checkWxNotifyRequest(request);

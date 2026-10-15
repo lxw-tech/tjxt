@@ -12,15 +12,15 @@ spring:
       config:
         file-extension: yaml
         shared-configs: # 共享配置
-          - data-id: shared-spring.yaml # 共享spring配置
+          - data-id: shared-spring-dev.yaml # 共享spring配置
             refresh: false
-          - data-id: shared-redis.yaml # 共享redis配置
+          - data-id: shared-redis-dev.yaml # 共享redis配置
             refresh: false
-          - data-id: shared-mybatis.yaml # 共享mybatis配置
+          - data-id: shared-mybatis-dev.yaml # 共享mybatis配置
             refresh: false
-          - data-id: shared-logs.yaml # 共享日志配置
+          - data-id: shared-logs-dev.yaml # 共享日志配置
             refresh: false
-          - data-id: shared-feign.yaml # 共享feign配置
+          - data-id: shared-feign-dev.yaml # 共享feign配置
             refresh: false
 tj:
   swagger:
@@ -46,3 +46,18 @@ tj:
         - /users/me
   jdbc:
     database: tj_user
+
+mybatis‑plus:
+  type‑enums‑package: com.tianji.user.enums
+  mapper‑locations: classpath*:mapper/*.xml
+  type‑aliases‑package: com.tianji.common.domain
+  global‑config:
+    db‑config:
+      id‑type: auto
+      update‑strategy: not_null
+  configuration:
+    default‑enum‑type‑handler: com.baomidou.mybatisplus.core.handlers.MybatisEnumTypeHandler
+    log‑impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map‑underscore‑to‑camel‑case: true
+    cache‑enabled: false
+    call‑setters‑on‑nulls: true

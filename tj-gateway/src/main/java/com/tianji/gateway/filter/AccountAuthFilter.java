@@ -7,6 +7,7 @@ import com.tianji.gateway.config.AuthProperties;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
@@ -32,34 +33,41 @@ public class AccountAuthFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        // 1.获取请求request信息
+        String method1 = exchange.getRequest().getMethodValue();
+        String path1 = exchange.getRequest().getPath().value();
+        String antPath1 = method1 + ":" + path1;
+        System.out.println("【鉴权过滤器】antPath="+antPath1);
+        System.out.println("【鉴权过滤器】是否白名单="+isExcludePath(antPath1));
+
+
+        // 2.获取请求request信息
         ServerHttpRequest request = exchange.getRequest();
         String method = request.getMethodValue();
         String path = request.getPath().toString();
         String antPath = method + ":" + path;
 
-        // 2.判断是否是无需登录的路径
+        // 3.判断是否是无需登录的路径
         if(isExcludePath(antPath)){
             // 直接放行
             return chain.filter(exchange);
         }
 
-        // 3.尝试获取用户信息
+        // 4.尝试获取用户信息
         List<String> authHeaders = exchange.getRequest().getHeaders().get(AUTHORIZATION_HEADER);
         String token = authHeaders == null ? "" : authHeaders.get(0);
         R<LoginUserDTO> r = authUtil.parseToken(token);
 
-        // 4.如果用户是登录状态，尝试更新请求头，传递用户信息
+        // 5.如果用户是登录状态，尝试更新请求头，传递用户信息
         if(r.success()){
             exchange.mutate()
                     .request(builder -> builder.header(USER_HEADER, r.getData().getUserId().toString()))
                     .build();
         }
 
-        // 5.校验权限
+        // 6.校验权限
         authUtil.checkAuth(antPath, r);
 
-        // 6.放行
+        // 7.放行
         return chain.filter(exchange);
     }
 
