@@ -38,3 +38,8 @@ tj:
       enable: false
   jdbc:
     database: tj_course
+
+# 本地以 local profile 启动时不会加载 Nacos 的 course-service-dev.yaml，这里补默认值
+course:
+  media:
+    trailerDuration: 90  # 课程免费试看时长（秒）
