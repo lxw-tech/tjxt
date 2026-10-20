@@ -1,0 +1,12 @@
+spring:
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+  mvc:
+    pathmatch:
+      matching-strategy: ant_path_matcher  # knife4j 接口文档在 SpringBoot 2.7 下必须
+  servlet:
+    multipart:
+      max-file-size: 30MB
+      max-request-size: 50MB

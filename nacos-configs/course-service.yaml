@@ -1,0 +1,30 @@
+tj:
+  swagger:
+    enable: true
+    package-path: com.tianji.course.controller
+    title: 天机学堂 - 课程系统接口文档
+    description: 该服务包含课程管理相关功能
+    contact-name: 传智教育·研究院
+    contact-url: http://www.itcast.cn/
+    contact-email: zhanghuyi@itcast.cn
+    version: v1.0
+    enableResponseWrap: true
+  auth:
+    resource:
+      enable: false
+  jdbc:
+    database: tj_course
+  xxl-job:
+    executor:
+      port: 8880  # 本地多服务同机运行，执行器端口必须各不相同
+
+spring:
+  main:
+    allow-circular-references: true
+
+course:
+  media:
+    trailerDuration: 90  # 课程免费试看时长（秒），按需调整
+
+seata:
+  application-id: ${spring.application.name}

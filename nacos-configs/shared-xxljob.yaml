@@ -1,0 +1,11 @@
+tj:
+  xxl-job:
+    admin:
+      address: http://192.168.150.101:18081/xxl-job-admin
+    accessToken: default_token
+    executor:
+      appName: ${spring.application.name}
+      ip: 192.168.150.1   # 本机(Windows)在 150 网段的 IP，供虚拟机上的 xxl-job 回调
+      port: 8888          # 默认端口；本地同机多服务时由各自服务配置覆盖（见 course/pay/trade/exam/data 配置）
+      logPath: logs/${spring.application.name}/jobhandler
+      logRetentionDays: 30

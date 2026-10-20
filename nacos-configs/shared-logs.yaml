@@ -1,0 +1,7 @@
+logging:
+  level:
+    com.tianji: debug
+  file:
+    name: logs/${spring.application.name}/spring.log
+  pattern:
+    dateformat: yyyy-MM-dd HH:mm:ss.SSS

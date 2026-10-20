@@ -1,0 +1,21 @@
+seata:
+  registry:
+    type: nacos
+    nacos:
+      server-addr: 192.168.150.101:8848
+      namespace: f923fb34-cb0a-4c06-8fca-ad61ea61a3f0
+      group: DEFAULT_GROUP
+      application: seata-server
+  tx-service-group: tjxt
+  service:
+    vgroup-mapping:
+      tjxt: default
+    grouplist:
+      tjxt: 192.168.150.101:8881  # seata-server 未注册到 Nacos，直连虚拟机 8881 端口
+  config:
+    type: nacos
+    nacos:
+      server-addr: 192.168.150.101:8848
+      namespace: f923fb34-cb0a-4c06-8fca-ad61ea61a3f0
+      group: DEFAULT_GROUP
+      data-id: seataServer.properties

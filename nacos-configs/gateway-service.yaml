@@ -1,0 +1,5 @@
+# 网关鉴权放行路径。代码里会额外追加默认放行路径：
+# /error/**、/jwks、/accounts/login、/accounts/admin/login、/accounts/refresh
+tj:
+  auth:
+    excludePath: []
