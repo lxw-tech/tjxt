@@ -2,7 +2,13 @@ package com.tianji.learning.service;
 
 import com.tianji.learning.domain.po.PointsRecord;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.tianji.learning.domain.query.PointsBoardQuery;
+import com.tianji.learning.domain.vo.PointsBoardVO;
+import com.tianji.learning.domain.vo.PointsStatisticsVO;
 import com.tianji.learning.enums.PointsRecordType;
+
+import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -15,4 +21,7 @@ import com.tianji.learning.enums.PointsRecordType;
 public interface IPointsRecordService extends IService<PointsRecord> {
 
     void addPointsRecord(Long userId, int i, PointsRecordType pointsRecordType);
+
+    List<PointsStatisticsVO> queryMyPointsToday();
+
 }
