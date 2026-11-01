@@ -337,6 +337,7 @@ public class OrderDetailServiceImpl extends ServiceImpl<OrderDetailMapper, Order
         // 3.统计销售额
         int realPayAmount = baseMapper.countRealPayAmountByCourseId(courseId);
 
+
         return new CoursePurchaseInfoDTO(enrollNum, refundNum, realPayAmount);
     }
 }

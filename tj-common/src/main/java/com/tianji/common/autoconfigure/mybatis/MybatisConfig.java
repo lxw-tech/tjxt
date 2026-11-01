@@ -32,7 +32,10 @@ public class MybatisConfig {
         MybatisPlusInterceptor interceptor = new MybatisPlusInterceptor();
         PaginationInnerInterceptor paginationInnerInterceptor = new PaginationInnerInterceptor(DbType.MYSQL);
         paginationInnerInterceptor.setMaxLimit(200L);
-        interceptor.addInnerInterceptor(innerInterceptor);
+        // 动态表名拦截器仅部分服务注册，未注册时注入为null，不能加入拦截器链
+        if (innerInterceptor != null) {
+            interceptor.addInnerInterceptor(innerInterceptor);
+        }
         interceptor.addInnerInterceptor(paginationInnerInterceptor);
         interceptor.addInnerInterceptor(new MyBatisAutoFillInterceptor());
 

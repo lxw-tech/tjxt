@@ -197,8 +197,10 @@ public class LearningLessonServiceImpl extends ServiceImpl<LearningLessonMapper,
         Long userId = UserContext.getUser();
         LearningLesson lesson = lambdaQuery().eq(LearningLesson::getUserId, userId)
                 .eq(LearningLesson::getCourseId, courseId).one();
-        LearningLessonVO vo = BeanUtils.copyProperties(lesson, LearningLessonVO.class);
-        return vo;
+        if (lesson == null) {
+            return null;
+        }
+        return BeanUtils.copyProperties(lesson, LearningLessonVO.class);
     }
 
     @Override
