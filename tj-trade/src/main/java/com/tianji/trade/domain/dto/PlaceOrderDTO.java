@@ -23,4 +23,7 @@ public class PlaceOrderDTO {
     @ApiModelProperty("订单id")
     @NotNull(message = "订单id不能为空")
     private Long orderId;
+
+    @ApiModelProperty("请求幂等号（前端生成，重试复用同一值，防止重复下单）")
+    private String requestId;
 }

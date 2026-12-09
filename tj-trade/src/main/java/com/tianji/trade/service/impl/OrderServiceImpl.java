@@ -10,6 +10,10 @@ import com.tianji.api.dto.course.CourseSimpleInfoDTO;
 import com.tianji.api.dto.promotion.CouponDiscountDTO;
 import com.tianji.api.dto.promotion.OrderCourseDTO;
 import com.tianji.api.dto.trade.OrderBasicDTO;
+import com.tianji.common.autoconfigure.idempotent.annotations.Idempotent;
+import com.tianji.common.autoconfigure.idempotent.constant.IdempotentConstants;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentStrategy;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentType;
 import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
 import com.tianji.common.constants.MqConstants;
 import com.tianji.common.domain.dto.PageDTO;
@@ -71,6 +75,12 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     @Transactional
+    @Idempotent(type = IdempotentType.REDIS,
+            bizType = IdempotentConstants.BIZ_TYPE_HTTP_SUBMIT,
+            key = "http.submit:order.create:#{placeOrderDTO.requestId}",
+            expire = 30,
+            onDuplicate = IdempotentStrategy.FAIL,
+            failMessage = "请勿重复提交订单")
     public PlaceOrderResultVO placeOrder(PlaceOrderDTO placeOrderDTO) {
         Long userId = UserContext.getUser();
         // 1.查询课程费用信息，如果不可购买，这里直接报错
@@ -439,6 +449,9 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
 
     @Override
     @Transactional
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_MQ_CONSUME,
+            key = "mq:consume:#{payResult.payOrderNo}")
     public void handlePaySuccess(PayResultDTO payResult) {
         // 1.查询订单
         Order order = getById(payResult.getBizOrderId());

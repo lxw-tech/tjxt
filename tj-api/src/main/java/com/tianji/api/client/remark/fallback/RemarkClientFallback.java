@@ -1,9 +1,6 @@
 package com.tianji.api.client.remark.fallback;
 
-import com.fasterxml.jackson.databind.cfg.CoercionAction;
-import com.tianji.api.client.learning.LearningClient;
 import com.tianji.api.client.remark.RemarkClient;
-import com.tianji.api.dto.leanring.LearningLessonDTO;
 import com.tianji.api.dto.remark.LikeRecordFormDTO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cloud.openfeign.FallbackFactory;
@@ -28,11 +25,6 @@ public class RemarkClientFallback implements FallbackFactory<RemarkClient> {
 
             @Override
             public void addLikeRecord(LikeRecordFormDTO dto) {
-            }
-
-            @Override
-            public Set<Long> queryLikedUserIds(Long bizId, String bizType) {
-                return Collections.emptySet();
             }
         };
     }

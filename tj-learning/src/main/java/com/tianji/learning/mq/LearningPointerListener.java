@@ -1,5 +1,9 @@
 package com.tianji.learning.mq;
 
+import com.tianji.common.autoconfigure.idempotent.annotations.Idempotent;
+import com.tianji.common.autoconfigure.idempotent.constant.IdempotentConstants;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentStrategy;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentType;
 import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.common.constants.MqConstants;
 import com.tianji.learning.enums.PointsRecordType;
@@ -26,6 +30,10 @@ public class LearningPointerListener {
             exchange = @Exchange(name = MqConstants.Exchange.LEARNING_EXCHANGE,type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.WRITE_REPLY
     ))
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_MQ_CONSUME,
+            key = "mq.consume:#{envelope.msgId}",
+            onDuplicate = IdempotentStrategy.RETURN)
     public void listenWriteReplyMessage(MessageEnvelope<Long> envelope) {
         Long userId = envelope.getData();
         log.debug("收到写回答积分消息，msgId：{}，userId：{}", envelope.getMsgId(), userId);
@@ -38,6 +46,10 @@ public class LearningPointerListener {
             exchange = @Exchange(name = MqConstants.Exchange.LEARNING_EXCHANGE,type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.SIGN_IN
     ))
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_MQ_CONSUME,
+            key = "mq.consume:#{envelope.msgId}",
+            onDuplicate = IdempotentStrategy.RETURN)
     public void listenSignInMessage(MessageEnvelope<SignInMessage> envelope) {
         SignInMessage message = envelope.getData();
         log.debug("收到签到积分消息，msgId：{}，data：{}", envelope.getMsgId(), message);

@@ -1,5 +1,9 @@
 package com.tianji.trade.handler;
 
+import com.tianji.common.autoconfigure.idempotent.annotations.Idempotent;
+import com.tianji.common.autoconfigure.idempotent.constant.IdempotentConstants;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentStrategy;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentType;
 import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.common.constants.MqConstants;
 import com.tianji.pay.sdk.dto.PayResultDTO;
@@ -42,6 +46,10 @@ public class PayMessageHandler {
             exchange = @Exchange(name = MqConstants.Exchange.PAY_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.REFUND_CHANGE
     ))
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_MQ_CONSUME,
+            key = "mq.consume:#{envelope.msgId}",
+            onDuplicate = IdempotentStrategy.RETURN)
     public void listenRefundResult(MessageEnvelope<RefundResultDTO> envelope){
         RefundResultDTO refundResult = envelope.getData();
         log.debug("收到退款变更成功通知，msgId：{}，data：{}", envelope.getMsgId(), refundResult);

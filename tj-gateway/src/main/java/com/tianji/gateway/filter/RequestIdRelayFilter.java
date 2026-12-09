@@ -1,6 +1,7 @@
 package com.tianji.gateway.filter;
 
 import cn.hutool.core.lang.UUID;
+import com.tianji.common.utils.StringUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
@@ -17,20 +18,19 @@ import static com.tianji.common.constants.Constant.*;
 public class RequestIdRelayFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        String method1 = exchange.getRequest().getMethodValue();
-        String path1 = exchange.getRequest().getPath().value();
-        String antPath1 = method1 + ":" + path1;
-        System.out.println("【鉴权过滤器】antPath="+antPath1);
-        //System.out.println("【鉴权过滤器】是否白名单="+isExcludePath(antPath1));
-        // 1.生成 RequestId
-        String requestId = UUID.randomUUID().toString(true);
+        // 1.取客户端透传的请求id（HTTP 防重依赖，重试须复用同一 id），无则生成
+        String requestId = exchange.getRequest().getHeaders().getFirst(REQUEST_ID_HEADER);
+        if (StringUtils.isBlank(requestId) || requestId.length() > 64) {
+            requestId = UUID.randomUUID().toString(true);
+        }
+        String relayedRequestId = requestId;
         // 2.保存到日志变量池
         MDC.put(REQUEST_ID_HEADER, requestId);
         // 3.更新请求头，添加标示
         String path = exchange.getRequest().getPath().toString();
         exchange = exchange.mutate().request(b -> {
                     // 3.1.添加请求id标示
-                    b.header(REQUEST_ID_HEADER, requestId);
+                    b.header(REQUEST_ID_HEADER, relayedRequestId);
                     // 3.2.添加网关标示
                     if (!path.startsWith("/ps/notify")) {
                         b.header(REQUEST_FROM_HEADER, GATEWAY_ORIGIN_NAME);

@@ -115,7 +115,7 @@ public class ExamRecordServiceImpl
         vo.setExamId(record.getExamId());
         vo.setType(record.getType());
         vo.setScore(record.getScore());
-        vo.setStatus(record.getStatus() == null ? null : record.getStatus().getValue());
+        vo.setStatus(ExamRecordStatus.of(record.getStatus() == null ? null : record.getStatus().getValue()));
         vo.setBeginTime(record.getBeginTime());
         vo.setEndTime(record.getEndTime());
         vo.setSubmitTime(record.getSubmitTime());

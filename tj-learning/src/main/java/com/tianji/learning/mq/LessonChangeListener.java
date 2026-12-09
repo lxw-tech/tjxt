@@ -1,6 +1,10 @@
 package com.tianji.learning.mq;
 
 import com.tianji.api.dto.trade.OrderBasicDTO;
+import com.tianji.common.autoconfigure.idempotent.annotations.Idempotent;
+import com.tianji.common.autoconfigure.idempotent.constant.IdempotentConstants;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentStrategy;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentType;
 import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.common.constants.MqConstants;
 import com.tianji.common.utils.CollUtils;
@@ -26,6 +30,10 @@ public class LessonChangeListener {
             exchange = @Exchange(name = MqConstants.Exchange.ORDER_EXCHANGE,type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.ORDER_PAY_KEY
     ))
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_MQ_CONSUME,
+            key = "mq.consume:#{envelope.msgId}",
+            onDuplicate = IdempotentStrategy.RETURN)
     public void listenLessonPay(MessageEnvelope<OrderBasicDTO> envelope) {
         //1.健壮性处理
         OrderBasicDTO order = envelope.getData();

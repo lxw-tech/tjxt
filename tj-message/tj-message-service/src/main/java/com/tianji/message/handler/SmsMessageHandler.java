@@ -1,6 +1,10 @@
 package com.tianji.message.handler;
 
 import com.tianji.api.dto.sms.SmsInfoDTO;
+import com.tianji.common.autoconfigure.idempotent.annotations.Idempotent;
+import com.tianji.common.autoconfigure.idempotent.constant.IdempotentConstants;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentStrategy;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentType;
 import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.common.constants.MqConstants;
 import com.tianji.message.service.ISmsService;
@@ -24,6 +28,10 @@ public class SmsMessageHandler {
             exchange = @Exchange(MqConstants.Exchange.SMS_EXCHANGE),
             key = MqConstants.Key.SMS_MESSAGE
     ))
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_MQ_CONSUME,
+            key = "mq.consume:#{envelope.msgId}",
+            onDuplicate = IdempotentStrategy.RETURN)
     public void listenSmsMessage(MessageEnvelope<SmsInfoDTO> envelope){
         SmsInfoDTO smsInfoDTO = envelope.getData();
         log.debug("收到短信发送消息，msgId：{}，data：{}", envelope.getMsgId(), smsInfoDTO);

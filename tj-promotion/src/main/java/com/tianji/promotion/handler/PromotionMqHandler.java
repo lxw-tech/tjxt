@@ -1,6 +1,8 @@
 package com.tianji.promotion.handler;
 
 import com.tianji.common.autoconfigure.mq.MessageEnvelope;
+import com.tianji.common.exceptions.BadRequestException;
+import com.tianji.common.exceptions.BizIllegalException;
 import com.tianji.promotion.domain.dto.UserCouponDTO;
 import com.tianji.promotion.service.IUserCouponService;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,11 @@ public class PromotionMqHandler {
     public void listenCouponReceiveMessage(MessageEnvelope<UserCouponDTO> envelope) {
         UserCouponDTO uc = envelope.getData();
         log.debug("收到优惠券领取消息，msgId：{}，data：{}", envelope.getMsgId(), uc);
-        userCouponService.checkAndCreateUserCoupon(uc);
+        try {
+            userCouponService.checkAndCreateUserCoupon(uc);
+        } catch (BadRequestException | BizIllegalException e) {
+            // 重复领取/库存不足/券不存在等终态：视为已消费，避免重复投递无限重试
+            log.warn("优惠券领取消息处理为终态，msgId：{}，原因：{}", envelope.getMsgId(), e.getMessage());
+        }
     }
 }

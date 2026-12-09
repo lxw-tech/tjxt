@@ -34,6 +34,9 @@ public class IdempotentAspect {
         Method method = AspectUtils.getMethod(pjp);
         String key = AspectUtils.parse(annotation.key(), method, pjp.getArgs());
         if (StringUtils.isBlank(key)) {
+            if (annotation.key().contains("#{")) {
+                return pjp.proceed();
+            }
             key = annotation.key();
         }
         // 2. 目标方法返回值类型，RETURN 语义反序列化结果快照所需

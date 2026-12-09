@@ -6,6 +6,10 @@ import com.tianji.api.cache.RoleCache;
 import com.tianji.api.client.user.UserClient;
 import com.tianji.api.dto.trade.OrderBasicDTO;
 import com.tianji.api.dto.user.UserDTO;
+import com.tianji.common.autoconfigure.idempotent.annotations.Idempotent;
+import com.tianji.common.autoconfigure.idempotent.constant.IdempotentConstants;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentStrategy;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentType;
 import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
 import com.tianji.common.constants.Constant;
 import com.tianji.common.constants.ErrorInfo;
@@ -82,6 +86,12 @@ public class RefundApplyServiceImpl extends ServiceImpl<RefundApplyMapper, Refun
 
     @Override
     @Transactional
+    @Idempotent(type = IdempotentType.REDIS,
+            bizType = IdempotentConstants.BIZ_TYPE_HTTP_SUBMIT,
+            key = "http.submit:refund.apply:#{refundFormDTO.requestId}",
+            expire = 30,
+            onDuplicate = IdempotentStrategy.FAIL,
+            failMessage = "请勿重复提交退款申请")
     public void applyRefund(RefundFormDTO refundFormDTO) {
         Long userId = UserContext.getUser();
         // 1.查询订单明细

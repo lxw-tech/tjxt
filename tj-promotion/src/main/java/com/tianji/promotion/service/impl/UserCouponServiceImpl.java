@@ -2,6 +2,9 @@ package com.tianji.promotion.service.impl;
 
 import cn.hutool.core.bean.copier.CopyOptions;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.tianji.common.autoconfigure.idempotent.annotations.Idempotent;
+import com.tianji.common.autoconfigure.idempotent.constant.IdempotentConstants;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentType;
 import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
 import com.tianji.common.autoconfigure.redisson.annotations.Lock;
 import com.tianji.common.constants.MqConstants;
@@ -31,6 +34,7 @@ import lombok.RequiredArgsConstructor;
 import org.redisson.Redisson;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -112,6 +116,9 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
 
     @Transactional
     @Override
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_COUPON_RECEIVE,
+            key = "coupon.receive:#{uc.userId}:#{uc.couponId}")
     public void checkAndCreateUserCoupon(UserCouponDTO uc) {
         Coupon coupon = couponMapper.selectById(uc.getCouponId());
         if(coupon == null){
@@ -123,8 +130,12 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
             if (i == 0) {
                 throw new BizIllegalException("库存不足");
             }
-            //生成用户券
-            saveUserCoupon(uc.getUserId(), coupon);
+            //生成用户券，唯一索引 uk_user_id_coupon_id 兜底并发，撞索引视为重复领取
+            try {
+                saveUserCoupon(uc.getUserId(), coupon);
+            } catch (DuplicateKeyException e) {
+                throw new BadRequestException("请勿重复领取该优惠券");
+            }
         }
 
     @Override

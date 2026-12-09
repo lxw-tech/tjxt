@@ -4,7 +4,6 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONObject;
 import com.alipay.easysdk.factory.Factory;
 import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
-import com.tianji.common.autoconfigure.redisson.annotations.Lock;
 import com.tianji.common.constants.MqConstants;
 import com.tianji.common.exceptions.BadRequestException;
 import com.tianji.common.exceptions.BizIllegalException;
@@ -14,7 +13,6 @@ import com.tianji.common.utils.JsonUtils;
 import com.tianji.common.utils.StringUtils;
 import com.tianji.pay.domain.po.PayOrder;
 import com.tianji.pay.domain.po.RefundOrder;
-import com.tianji.pay.sdk.constants.PayConstants;
 import com.tianji.pay.sdk.constants.PayErrorInfo;
 import com.tianji.pay.sdk.dto.PayResultDTO;
 import com.tianji.pay.sdk.dto.RefundResultDTO;
@@ -264,7 +262,6 @@ public class NotifyServiceImpl implements INotifyService {
     }
 
     @Nullable
-    @Lock(name = PayConstants.RedisKeyFormatter.PAY_NOTIFY)
     private PayOrder checkNotifyData(Long tradingOrderNo, Integer amount, LocalDateTime successTime) {
         // 1.数据非空校验
         if (tradingOrderNo == null || amount == null) {

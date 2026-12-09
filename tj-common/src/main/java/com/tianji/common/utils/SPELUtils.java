@@ -47,9 +47,11 @@ public class SPELUtils {
                 }
 
                 for (String tmp : keys) {
-                    formatter = formatter.replace(tmp,
-                            //通过SPEL表达式获取对应的值，然后再替换掉原有值
-                            parser.parseExpression("#" + tmp.substring(2, tmp.length() - 1)).getValue(context, String.class));
+                    String value = parser.parseExpression("#" + tmp.substring(2, tmp.length() - 1)).getValue(context, String.class);
+                    if (StringUtils.isBlank(value)) {
+                        return "";
+                    }
+                    formatter = formatter.replace(tmp, value);
                 }
                 return formatter;
             }

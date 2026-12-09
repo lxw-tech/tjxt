@@ -1,6 +1,10 @@
 package com.tianji.search.mq;
 
 import com.tianji.api.dto.trade.OrderBasicDTO;
+import com.tianji.common.autoconfigure.idempotent.annotations.Idempotent;
+import com.tianji.common.autoconfigure.idempotent.constant.IdempotentConstants;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentStrategy;
+import com.tianji.common.autoconfigure.idempotent.enums.IdempotentType;
 import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.common.utils.CollUtils;
 import com.tianji.search.service.ICourseService;
@@ -29,6 +33,10 @@ public class OrderEventListener {
             exchange = @Exchange(name = ORDER_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = ORDER_PAY_KEY
     ))
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_MQ_CONSUME,
+            key = "mq.consume:#{envelope.msgId}",
+            onDuplicate = IdempotentStrategy.RETURN)
     public void listenOrderPay(MessageEnvelope<OrderBasicDTO> envelope) {
         OrderBasicDTO order = envelope.getData();
         if (order == null || order.getUserId() == null || CollUtils.isEmpty(order.getCourseIds())) {
@@ -44,6 +52,10 @@ public class OrderEventListener {
             exchange = @Exchange(name = ORDER_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = ORDER_REFUND_KEY
     ))
+    @Idempotent(type = IdempotentType.DB,
+            bizType = IdempotentConstants.BIZ_TYPE_MQ_CONSUME,
+            key = "mq.consume:#{envelope.msgId}",
+            onDuplicate = IdempotentStrategy.RETURN)
     public void listenOrderRefund(MessageEnvelope<OrderBasicDTO> envelope) {
         OrderBasicDTO order = envelope.getData();
         if (order == null || order.getUserId() == null || CollUtils.isEmpty(order.getCourseIds())) {

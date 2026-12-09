@@ -18,4 +18,7 @@ public class RefundFormDTO {
     @ApiModelProperty("问题说明")
     @NotNull(message = "问题说明不能为空")
     private String questionDesc;
+
+    @ApiModelProperty("请求幂等号（前端生成，重试复用同一值，防止重复提交退款）")
+    private String requestId;
 }

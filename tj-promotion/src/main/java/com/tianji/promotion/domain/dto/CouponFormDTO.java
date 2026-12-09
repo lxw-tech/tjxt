@@ -46,7 +46,7 @@ public class CouponFormDTO {
     @Range(max = 5000, min = 1, message = "优惠券总量必须在1~5000")
     private Integer totalNum;
     @ApiModelProperty("每人领取的上限")
-    @Range(max = 10, min = 1, message = "每人限领数量必须在1~10")
+    @Range(max = 1, min = 1, message = "每人只能领取1张")
     private Integer userLimit;
     @ApiModelProperty("获取方式1：手动领取，2：指定发放（通过兑换码兑换）")
     @NotNull(message = "领取方式不能为空")
