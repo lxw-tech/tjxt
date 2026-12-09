@@ -1,5 +1,6 @@
 package com.tianji.search.mq;
 
+import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.search.service.ICourseService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.ExchangeTypes;
@@ -25,8 +26,9 @@ public class CourseEventListener {
             exchange = @Exchange(name = COURSE_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = COURSE_UP_KEY
     ))
-    public void listenCourseUp(Long courseId){
-        log.debug("监听到课程{}上架", courseId);
+    public void listenCourseUp(MessageEnvelope<Long> envelope){
+        Long courseId = envelope.getData();
+        log.debug("监听到课程{}上架，msgId：{}", courseId, envelope.getMsgId());
         courseService.handleCourseUp(courseId);
     }
 
@@ -35,8 +37,9 @@ public class CourseEventListener {
             exchange = @Exchange(name = COURSE_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = COURSE_DOWN_KEY
     ))
-    public void listenCourseDown(Long courseId){
-        log.debug("监听到课程{}下架", courseId);
+    public void listenCourseDown(MessageEnvelope<Long> envelope){
+        Long courseId = envelope.getData();
+        log.debug("监听到课程{}下架，msgId：{}", courseId, envelope.getMsgId());
         courseService.handleCourseDelete(courseId);
     }
 
@@ -45,7 +48,9 @@ public class CourseEventListener {
             exchange = @Exchange(name = COURSE_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = COURSE_EXPIRE_KEY
     ))
-    public void listenCourseExpire(Long courseId){
+    public void listenCourseExpire(MessageEnvelope<Long> envelope){
+        Long courseId = envelope.getData();
+        log.debug("监听到课程{}过期，msgId：{}", courseId, envelope.getMsgId());
         courseService.handleCourseDelete(courseId);
     }
 }

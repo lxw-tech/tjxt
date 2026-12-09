@@ -1,6 +1,7 @@
 package com.tianji.learning.mq;
 
 import com.tianji.api.dto.trade.OrderBasicDTO;
+import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.common.constants.MqConstants;
 import com.tianji.common.utils.CollUtils;
 import com.tianji.learning.service.ILearningLessonService;
@@ -25,15 +26,16 @@ public class LessonChangeListener {
             exchange = @Exchange(name = MqConstants.Exchange.ORDER_EXCHANGE,type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.ORDER_PAY_KEY
     ))
-    public void listenLessonPay(OrderBasicDTO order) {
+    public void listenLessonPay(MessageEnvelope<OrderBasicDTO> envelope) {
         //1.健壮性处理
+        OrderBasicDTO order = envelope.getData();
         if(order == null || order.getUserId() == null || CollUtils.isEmpty(order.getCourseIds())) {
-            log.error("接收到目前消息有误，订单数据为空");
+            log.error("接收到目前消息有误，订单数据为空，msgId：{}", envelope.getMsgId());
             return;
         }
 
         //2.添加课程
-        log.debug("监听到用户{}的订单{}，需要添加课程{}到课表中",order.getUserId(),order.getOrderId(),order.getCourseIds());
+        log.debug("监听到用户{}的订单{}，需要添加课程{}到课表中，msgId：{}",order.getUserId(),order.getOrderId(),order.getCourseIds(), envelope.getMsgId());
         lessonService.addUserLessons(order.getUserId(),order.getCourseIds());
     }
 
@@ -42,14 +44,15 @@ public class LessonChangeListener {
             exchange = @Exchange(name = MqConstants.Exchange.ORDER_EXCHANGE,type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.ORDER_REFUND_KEY
     ))
-    public void RefundDelete(OrderBasicDTO order) {
+    public void RefundDelete(MessageEnvelope<OrderBasicDTO> envelope) {
         //1.健壮性处理
+        OrderBasicDTO order = envelope.getData();
         if(order == null || order.getUserId() == null || CollUtils.isEmpty(order.getCourseIds())) {
-            log.error("接收到目前消息有误，退款消息为空");
+            log.error("接收到目前消息有误，退款消息为空，msgId：{}", envelope.getMsgId());
             return;
         }
         //2.删除课程
-        log.debug("监听到用户{}的退款，需要从课表中删除课程{}",order.getUserId(),order.getCourseIds());
+        log.debug("监听到用户{}的退款，需要从课表中删除课程{}，msgId：{}",order.getUserId(),order.getCourseIds(), envelope.getMsgId());
         lessonService.deleteUserLessons(order.getUserId(),order.getCourseIds());
     }
 }

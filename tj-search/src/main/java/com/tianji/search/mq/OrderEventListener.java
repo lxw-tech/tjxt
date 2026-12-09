@@ -1,6 +1,7 @@
 package com.tianji.search.mq;
 
 import com.tianji.api.dto.trade.OrderBasicDTO;
+import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.common.utils.CollUtils;
 import com.tianji.search.service.ICourseService;
 import lombok.extern.slf4j.Slf4j;
@@ -28,12 +29,13 @@ public class OrderEventListener {
             exchange = @Exchange(name = ORDER_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = ORDER_PAY_KEY
     ))
-    public void listenOrderPay(OrderBasicDTO order) {
+    public void listenOrderPay(MessageEnvelope<OrderBasicDTO> envelope) {
+        OrderBasicDTO order = envelope.getData();
         if (order == null || order.getUserId() == null || CollUtils.isEmpty(order.getCourseIds())) {
-            log.debug("订单支付，异常消息，信息未空");
+            log.debug("订单支付，异常消息，信息未空，msgId：{}", envelope.getMsgId());
             return;
         }
-        log.debug("处理订单支付消息：{}", order);
+        log.debug("处理订单支付消息，msgId：{}，data：{}", envelope.getMsgId(), order);
         courseService.updateCourseSold(order.getCourseIds(), 1);
     }
 
@@ -42,12 +44,13 @@ public class OrderEventListener {
             exchange = @Exchange(name = ORDER_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = ORDER_REFUND_KEY
     ))
-    public void listenOrderRefund(OrderBasicDTO order) {
+    public void listenOrderRefund(MessageEnvelope<OrderBasicDTO> envelope) {
+        OrderBasicDTO order = envelope.getData();
         if (order == null || order.getUserId() == null || CollUtils.isEmpty(order.getCourseIds())) {
-            log.debug("订单退款，异常消息，信息未空");
+            log.debug("订单退款，异常消息，信息未空，msgId：{}", envelope.getMsgId());
             return;
         }
-        log.debug("处理订单退款消息：{}", order);
+        log.debug("处理订单退款消息，msgId：{}，data：{}", envelope.getMsgId(), order);
         courseService.updateCourseSold(order.getCourseIds(), -1);
     }
 }

@@ -50,8 +50,10 @@ public class RabbitMqHelper {
         CorrelationData correlationData = new CorrelationData(id);
         // 2.设置发送超时时间为500毫秒
         rabbitTemplate.setReplyTimeout(500);
-        // 3.发送消息，同时设置消息id
-        rabbitTemplate.convertAndSend(exchange, routingKey, t, processor, correlationData);
+        // 3.统一封装消息信封，携带msgId与traceId
+        MessageEnvelope<T> envelope = wrapper(t);
+        // 4.发送消息，同时设置消息id
+        rabbitTemplate.convertAndSend(exchange, routingKey, envelope, processor, correlationData);
     }
 
     /**
@@ -63,8 +65,19 @@ public class RabbitMqHelper {
         CorrelationData correlationData = new CorrelationData(id);
         // 2.设置发送超时时间为500毫秒
         rabbitTemplate.setReplyTimeout(500);
-        // 3.发送消息，同时设置消息id
-        rabbitTemplate.convertAndSend(exchange, routingKey, t, new DelayedMessageProcessor(delay), correlationData);
+        // 3.统一封装消息信封，携带msgId与traceId
+        MessageEnvelope<T> envelope = wrapper(t);
+        // 4.发送消息，同时设置消息id
+        rabbitTemplate.convertAndSend(exchange, routingKey, envelope, new DelayedMessageProcessor(delay), correlationData);
+    }
+
+    private <T> MessageEnvelope<T> wrapper(T t) {
+        String traceId = MDC.get(REQUEST_ID_HEADER);
+        if (traceId == null) {
+            traceId = UUID.randomUUID().toString(true);
+            MDC.put(REQUEST_ID_HEADER, traceId);
+        }
+        return new MessageEnvelope<>(UUID.randomUUID().toString(true), traceId, System.currentTimeMillis(), t);
     }
 
 

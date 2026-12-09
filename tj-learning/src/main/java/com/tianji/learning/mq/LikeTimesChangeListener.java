@@ -2,6 +2,7 @@ package com.tianji.learning.mq;
 
 import com.tianji.api.dto.remark.LikeRecordFormDTO;
 import com.tianji.api.dto.remark.LikeTimesDTO;
+import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.learning.domain.po.InteractionReply;
 import com.tianji.learning.domain.po.Note;
 import com.tianji.learning.service.IInteractionReplyService;
@@ -34,8 +35,9 @@ public class LikeTimesChangeListener {
            exchange = @Exchange(name = LIKE_RECORD_EXCHANGE, type = ExchangeTypes.TOPIC),
            key = QA_LIKED_TIMES_KEY
     ))
-    public void listenReplyLikedTimesChange(List<LikeTimesDTO> likeTimesDTOS){
-          log.debug("监听到回答或评论的点赞数变更的消息");
+    public void listenReplyLikedTimesChange(MessageEnvelope<List<LikeTimesDTO>> envelope){
+          List<LikeTimesDTO> likeTimesDTOS = envelope.getData();
+          log.debug("监听到回答或评论的点赞数变更的消息，msgId：{}", envelope.getMsgId());
           List<InteractionReply> list = new ArrayList<>(likeTimesDTOS.size());
         for (LikeTimesDTO likeTimesDTO : likeTimesDTOS) {
             InteractionReply reply = new InteractionReply();
@@ -52,8 +54,9 @@ public class LikeTimesChangeListener {
             exchange = @Exchange(name =LIKE_RECORD_EXCHANGE,type = ExchangeTypes.TOPIC),
             key = NOTE_LIKED_TIMES_KEY
     ))
-    public void listenNoteLikedTimesChange(List<LikeTimesDTO> dtos){
-        log.debug("监听到笔记的点赞数发生变更的消息");
+    public void listenNoteLikedTimesChange(MessageEnvelope<List<LikeTimesDTO>> envelope){
+        List<LikeTimesDTO> dtos = envelope.getData();
+        log.debug("监听到笔记的点赞数发生变更的消息，msgId：{}", envelope.getMsgId());
         List<Note>  list = new ArrayList<>(dtos.size());
         //查询点赞数变化的笔记
         for (LikeTimesDTO dto : dtos) {

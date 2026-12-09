@@ -61,6 +61,8 @@ public class MqConfig implements EnvironmentAware{
         Jackson2JsonMessageConverter jackson2JsonMessageConverter = new Jackson2JsonMessageConverter(mapper);
         // 2.配置自动创建消息id，用于识别不同消息
         jackson2JsonMessageConverter.setCreateMessageIds(true);
+        // 3.开启方法签名泛型推断，支持消费端 MessageEnvelope<T> 参数按具体泛型反序列化
+        jackson2JsonMessageConverter.setAlwaysConvertToInferredType(true);
         return jackson2JsonMessageConverter;
     }
 

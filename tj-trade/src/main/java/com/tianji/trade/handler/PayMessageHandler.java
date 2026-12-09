@@ -1,5 +1,6 @@
 package com.tianji.trade.handler;
 
+import com.tianji.common.autoconfigure.mq.MessageEnvelope;
 import com.tianji.common.constants.MqConstants;
 import com.tianji.pay.sdk.dto.PayResultDTO;
 import com.tianji.pay.sdk.dto.RefundResultDTO;
@@ -30,8 +31,9 @@ public class PayMessageHandler {
             exchange = @Exchange(name = MqConstants.Exchange.PAY_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.PAY_SUCCESS
     ))
-    public void listenPaySuccess(PayResultDTO payResult){
-        log.debug("收到支付成功通知：{}", payResult);
+    public void listenPaySuccess(MessageEnvelope<PayResultDTO> envelope){
+        PayResultDTO payResult = envelope.getData();
+        log.debug("收到支付成功通知，msgId：{}，data：{}", envelope.getMsgId(), payResult);
         orderService.handlePaySuccess(payResult);
     }
 
@@ -40,8 +42,9 @@ public class PayMessageHandler {
             exchange = @Exchange(name = MqConstants.Exchange.PAY_EXCHANGE, type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.REFUND_CHANGE
     ))
-    public void listenRefundResult(RefundResultDTO refundResult){
-        log.debug("收到退款变更成功通知：{}", refundResult);
+    public void listenRefundResult(MessageEnvelope<RefundResultDTO> envelope){
+        RefundResultDTO refundResult = envelope.getData();
+        log.debug("收到退款变更成功通知，msgId：{}，data：{}", envelope.getMsgId(), refundResult);
         refundApplyService.handleRefundResult(refundResult);
     }
 
@@ -50,8 +53,9 @@ public class PayMessageHandler {
             exchange = @Exchange(name = MqConstants.Exchange.TRADE_DELAY_EXCHANGE, delayed = "true", type = ExchangeTypes.TOPIC),
             key = MqConstants.Key.ORDER_DELAY_KEY
     ))
-    public void listenOrderDelayQueryMessage(OrderDelayQueryDTO message){
-        log.debug("收到订单延迟查询通知：{}", message);
+    public void listenOrderDelayQueryMessage(MessageEnvelope<OrderDelayQueryDTO> envelope){
+        OrderDelayQueryDTO message = envelope.getData();
+        log.debug("收到订单延迟查询通知，msgId：{}，data：{}", envelope.getMsgId(), message);
         payService.queryPayResult(message);
     }
 }
