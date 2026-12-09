@@ -242,6 +242,18 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements IU
         detailService.updateById(detail);
     }
 
+    @Override
+    public Boolean checkPassword(Long userId, String password) {
+        // 1.查询用户
+        User user = getById(userId);
+        // 2.用户不存在
+        if (user == null) {
+            throw new BadRequestException(USER_ID_NOT_EXISTS);
+        }
+        // 3.校验密码
+        return passwordEncoder.matches(password, user.getPassword());
+    }
+
     public User loginByPw(LoginFormDTO loginDTO) {
         // 1.数据校验
         String username = loginDTO.getUsername();

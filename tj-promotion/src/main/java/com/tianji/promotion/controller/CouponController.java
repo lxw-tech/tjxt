@@ -5,6 +5,7 @@ import com.tianji.common.domain.dto.PageDTO;
 import com.tianji.promotion.domain.dto.CouponFormDTO;
 import com.tianji.promotion.domain.dto.CouponIssueFormDTO;
 import com.tianji.promotion.domain.query.CouponQuery;
+import com.tianji.promotion.domain.vo.CouponDetailVO;
 import com.tianji.promotion.domain.vo.CouponPageVO;
 import com.tianji.promotion.domain.vo.CouponVO;
 import com.tianji.promotion.service.ICouponService;
@@ -39,10 +40,30 @@ public class CouponController {
         couponService.addCoupon(dto);
     }
 
+    @PutMapping("/{id}")
+    @ApiOperation("修改优惠券")
+    public void updateCoupon(@ApiParam("优惠券id") @PathVariable("id") Long id,
+                             @RequestBody @Valid CouponFormDTO dto) {
+        dto.setId(id);
+        couponService.updateCoupon(dto);
+    }
+
     @GetMapping("/page")
     @ApiOperation("分页查询优惠券接口")
     public PageDTO<CouponPageVO> queryCouponByPage(CouponQuery query) {
         return couponService.queryCouponByPage(query);
+    }
+
+    @GetMapping("/{id}")
+    @ApiOperation("根据id查询优惠券详情")
+    public CouponDetailVO queryCouponById(@ApiParam("优惠券id") @PathVariable("id") Long id) {
+        return couponService.queryCouponDetail(id);
+    }
+
+    @DeleteMapping("/{id}")
+    @ApiOperation("删除优惠券")
+    public void deleteCoupon(@ApiParam("优惠券id") @PathVariable("id") Long id) {
+        couponService.deleteCoupon(id);
     }
 
     @PutMapping("/{id}/issue")

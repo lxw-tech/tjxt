@@ -153,4 +153,12 @@ public class UserController {
                 // .in(User::getType, UserType.STAFF, UserType.TEACHER)
                 .count() <= 0;
     }
+
+    @ApiOperation("校验密码是否与原密码一致")
+    @GetMapping("checkPasswd/{id}")
+    public Boolean checkPasswd(
+            @ApiParam(value = "用户id", example = "1") @PathVariable("id") Long userId,
+            @ApiParam(value = "待校验的密码") @RequestParam("pw") String password) {
+        return userService.checkPassword(userId, password);
+    }
 }

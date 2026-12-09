@@ -1,8 +1,14 @@
 package com.tianji.promotion.service.impl;
 
 import com.baomidou.mybatisplus.core.toolkit.Constants;
+import com.baomidou.mybatisplus.core.toolkit.CollectionUtils;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.tianji.common.domain.dto.PageDTO;
+import com.tianji.common.domain.query.PageQuery;
+import com.tianji.common.utils.BeanUtils;
 import com.tianji.promotion.domain.po.Coupon;
 import com.tianji.promotion.domain.po.ExchangeCode;
+import com.tianji.promotion.domain.vo.ExchangeCodeVO;
 import com.tianji.promotion.mapper.ExchangeCodeMapper;
 import com.tianji.promotion.service.IExchangeCodeService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
@@ -69,5 +75,20 @@ public class ExchangeCodeServiceImpl extends ServiceImpl<ExchangeCodeMapper, Exc
     public boolean updateExchangeMark(long serialNum, boolean mark) {
         Boolean b1 = redisTemplate.opsForValue().setBit(COUPON_CODE_MAP_KEY, serialNum, mark);
         return b1 != null && b1;
+    }
+
+    @Override
+    public PageDTO<ExchangeCodeVO> queryCodePage(PageQuery query, Long exchangeTargetId) {
+        // 1.分页查询兑换码
+        Page<ExchangeCode> page = lambdaQuery()
+                .eq(exchangeTargetId != null, ExchangeCode::getExchangeTargetId, exchangeTargetId)
+                .page(query.toMpPageDefaultSortByCreateTimeDesc());
+        List<ExchangeCode> records = page.getRecords();
+        if (CollectionUtils.isEmpty(records)) {
+            return PageDTO.empty(page);
+        }
+        // 2.转换VO
+        List<ExchangeCodeVO> vos = BeanUtils.copyList(records, ExchangeCodeVO.class);
+        return PageDTO.of(page, vos);
     }
 }

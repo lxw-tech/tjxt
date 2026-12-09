@@ -32,4 +32,6 @@ public interface IUserService extends IService<User> {
     void updateUser(UserDTO userDTO);
 
     void updateUserWithPassword(UserFormDTO userDTO);
+
+    Boolean checkPassword(Long userId, String password);
 }

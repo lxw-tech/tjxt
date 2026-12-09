@@ -68,6 +68,12 @@ public class LearningLessonController {
         return iLearningLessonService.queryLearningLessonById(courseId);
     }
 
+    @PutMapping("/{courseId:\\d+}/restart")
+    @ApiOperation("重新学习课程")
+    public void restartLesson(@PathVariable("courseId") Long courseId){
+        iLearningLessonService.restartLesson(courseId);
+    }
+
     @ApiOperation("创建学习计划")
     @PostMapping("/plans")
     public void createLearningPlans(@Valid @RequestBody LearningPlanDTO planDTO){

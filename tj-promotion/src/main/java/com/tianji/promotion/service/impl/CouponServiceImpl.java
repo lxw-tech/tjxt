@@ -14,8 +14,10 @@ import com.tianji.promotion.domain.dto.CouponFormDTO;
 import com.tianji.promotion.domain.dto.CouponIssueFormDTO;
 import com.tianji.promotion.domain.po.Coupon;
 import com.tianji.promotion.domain.po.CouponScope;
+import com.tianji.promotion.domain.po.ExchangeCode;
 import com.tianji.promotion.domain.po.UserCoupon;
 import com.tianji.promotion.domain.query.CouponQuery;
+import com.tianji.promotion.domain.vo.CouponDetailVO;
 import com.tianji.promotion.domain.vo.CouponPageVO;
 import com.tianji.promotion.domain.vo.CouponVO;
 import com.tianji.promotion.enums.CouponStatus;
@@ -82,6 +84,63 @@ public class CouponServiceImpl extends ServiceImpl<CouponMapper, Coupon> impleme
     }
 
     @Override
+    @Transactional
+    public void updateCoupon(CouponFormDTO dto) {
+        // 1.校验优惠券是否存在
+        Long id = dto.getId();
+        if (id == null) {
+            throw new BadRequestException("优惠券id不能为空");
+        }
+        Coupon coupon = getById(id);
+        if (coupon == null) {
+            throw new BadRequestException("优惠券不存在");
+        }
+        // 2.更新优惠券基本信息
+        Coupon c = BeanUtils.copyBean(dto, Coupon.class);
+        //保留原始类型(type保留字段，使用原有值)
+        c.setType(coupon.getType());
+        updateById(c);
+        // 3.更新限定范围：先删除旧的scope
+        scopeService.lambdaUpdate().eq(CouponScope::getCouponId, id).remove();
+        Boolean specific = dto.getSpecific();
+        if (specific == null || Boolean.FALSE.equals(specific)) {
+            return;
+        }
+        // 4.保存新的限定范围
+        List<Long> scopes = dto.getScopes();
+        if (CollectionUtils.isEmpty(scopes)) {
+            throw new BadRequestException("限定范围不能为空");
+        }
+        List<CouponScope> list = scopes.stream()
+                .map(bizId -> new CouponScope().setBizId(bizId).setCouponId(id))
+                .collect(Collectors.toList());
+        for (CouponScope scope : list) {
+            scope.setType(1);
+        }
+        scopeService.saveBatch(list);
+    }
+
+    @Override
+    @Transactional
+    public void deleteCoupon(Long id) {
+        // 1.校验优惠券是否存在
+        Coupon coupon = getById(id);
+        if (coupon == null) {
+            throw new BadRequestException("优惠券不存在");
+        }
+        // 2.校验状态，仅待发放状态允许删除
+        if (coupon.getStatus() != CouponStatus.DRAFT) {
+            throw new BizIllegalException("仅待发放状态的优惠券可以删除");
+        }
+        // 3.删除优惠券限定范围
+        scopeService.lambdaUpdate().eq(CouponScope::getCouponId, id).remove();
+        // 4.删除兑换码（若为兑换码方式发放）
+        codeService.lambdaUpdate().eq(ExchangeCode::getExchangeTargetId, id).remove();
+        // 5.删除优惠券
+        removeById(id);
+    }
+
+    @Override
     public PageDTO<CouponPageVO> queryCouponByPage(CouponQuery query) {
         Integer status = query.getStatus();
         String name = query.getName();
@@ -97,6 +156,28 @@ public class CouponServiceImpl extends ServiceImpl<CouponMapper, Coupon> impleme
         }
         List<CouponPageVO> vos = BeanUtils.copyList(records, CouponPageVO.class);
         return PageDTO.of(page,vos);
+    }
+
+    @Override
+    public CouponDetailVO queryCouponDetail(Long id) {
+        // 1.查询优惠券
+        Coupon coupon = getById(id);
+        if (coupon == null) {
+            throw new BadRequestException("优惠券不存在");
+        }
+        // 2.拷贝基础信息
+        CouponDetailVO vo = BeanUtils.copyBean(coupon, CouponDetailVO.class);
+        // 3.查询使用范围
+        if (Boolean.TRUE.equals(coupon.getSpecific())) {
+            List<Long> scopes = scopeService.lambdaQuery()
+                    .eq(CouponScope::getCouponId, id)
+                    .list()
+                    .stream()
+                    .map(CouponScope::getBizId)
+                    .collect(Collectors.toList());
+            vo.setScopes(scopes);
+        }
+        return vo;
     }
 
     @Transactional

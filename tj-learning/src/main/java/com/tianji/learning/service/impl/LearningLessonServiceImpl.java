@@ -212,6 +212,33 @@ public class LearningLessonServiceImpl extends ServiceImpl<LearningLessonMapper,
     }
 
     @Override
+    @Transactional
+    public void restartLesson(Long courseId) {
+        // 1.获取当前用户
+        Long userId = UserContext.getUser();
+        // 2.查询课表记录
+        LearningLesson lesson = queryByUserAndCourseId(userId, courseId);
+        if (lesson == null) {
+            throw new BadRequestException("课程不存在");
+        }
+        if (lesson.getStatus() == LessonStatus.EXPIRED) {
+            throw new BadRequestException("课程已过期，无法重新学习");
+        }
+        // 3.重置课表：状态、学习进度、计划
+        lambdaUpdate()
+                .eq(LearningLesson::getId, lesson.getId())
+                .set(LearningLesson::getStatus, LessonStatus.NOT_BEGIN)
+                .set(LearningLesson::getLearnedSections, 0)
+                .set(LearningLesson::getLatestSectionId, null)
+                .set(LearningLesson::getLatestLearnTime, null)
+                .set(LearningLesson::getPlanStatus, PlanStatus.NO_PLAN)
+                .update();
+        // 4.删除该课程下的所有学习记录
+        recordMapper.delete(new LambdaQueryWrapper<LearningRecord>()
+                .eq(LearningRecord::getLessonId, lesson.getId()));
+    }
+
+    @Override
     public void createLearningPlans(Long courseId, Integer freq) {
         Long userId = UserContext.getUser();
         LearningLesson lesson = queryByUserAndCourseId(userId, courseId);

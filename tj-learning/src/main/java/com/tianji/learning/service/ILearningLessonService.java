@@ -42,5 +42,7 @@ public interface ILearningLessonService extends IService<LearningLesson> {
 
     LearningLesson queryByUserAndCourseId(Long userId, Long courseId);
 
+    void restartLesson(Long courseId);
+
     void createLearningPlans(@NotNull @Min(1) Long courseId, @NotNull @Range(min = 1, max = 50) Integer freq);
 }
