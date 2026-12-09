@@ -20,4 +20,10 @@ public interface IInteractionReplyService extends IService<InteractionReply> {
     void addReply(ReplyDTO replyDTO);
 
     PageDTO<ReplyVO> pageQuery(ReplyPageQuery replyPageQuery);
+
+    PageDTO<ReplyVO> pageQueryAdmin(ReplyPageQuery replyPageQuery);
+
+    ReplyVO queryReplyAdminById(Long id);
+
+    void hiddenOrShow(Long id, Boolean hidden);
 }

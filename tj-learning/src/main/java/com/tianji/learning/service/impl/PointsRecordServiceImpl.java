@@ -74,7 +74,8 @@ public class PointsRecordServiceImpl extends ServiceImpl<PointsRecordMapper, Poi
         redisTemplate.opsForZSet().incrementScore(key,userId.toString(),realPoints);
     }
 
-    private int queryUserPointsByTypeAndDate(
+    @Override
+    public Integer queryUserPointsByTypeAndDate(
             Long userId, PointsRecordType type, LocalDateTime start, LocalDateTime end) {
         QueryWrapper<PointsRecord> wrapper = new QueryWrapper<>();
         wrapper.lambda()

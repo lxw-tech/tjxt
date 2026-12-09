@@ -7,7 +7,6 @@ import com.tianji.gateway.config.AuthProperties;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.stereotype.Component;
 import org.springframework.util.AntPathMatcher;
@@ -33,13 +32,6 @@ public class AccountAuthFilter implements GlobalFilter, Ordered {
 
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
-        String method1 = exchange.getRequest().getMethodValue();
-        String path1 = exchange.getRequest().getPath().value();
-        String antPath1 = method1 + ":" + path1;
-        System.out.println("【鉴权过滤器】antPath="+antPath1);
-        System.out.println("【鉴权过滤器】是否白名单="+isExcludePath(antPath1));
-
-
         // 2.获取请求request信息
         ServerHttpRequest request = exchange.getRequest();
         String method = request.getMethodValue();
@@ -47,10 +39,12 @@ public class AccountAuthFilter implements GlobalFilter, Ordered {
         String antPath = method + ":" + path;
 
         // 3.判断是否是无需登录的路径
-        if(isExcludePath(antPath)){
-            // 直接放行
+        if (isExcludePath(antPath)) {
+            System.out.println("【鉴权过滤器】白名单放行：" + antPath);
             return chain.filter(exchange);
         }
+
+        System.out.println("【鉴权过滤器】未命中白名单：" + antPath);
 
         // 4.尝试获取用户信息
         List<String> authHeaders = exchange.getRequest().getHeaders().get(AUTHORIZATION_HEADER);
@@ -59,7 +53,7 @@ public class AccountAuthFilter implements GlobalFilter, Ordered {
 
         // 5.如果用户是登录状态，尝试更新请求头，传递用户信息
         if(r.success()){
-            exchange.mutate()
+            exchange = exchange.mutate()
                     .request(builder -> builder.header(USER_HEADER, r.getData().getUserId().toString()))
                     .build();
         }

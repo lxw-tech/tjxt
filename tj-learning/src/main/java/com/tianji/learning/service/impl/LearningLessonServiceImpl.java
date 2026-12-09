@@ -23,6 +23,7 @@ import com.tianji.learning.enums.PlanStatus;
 import com.tianji.learning.mapper.LearningLessonMapper;
 import com.tianji.learning.mapper.LearningRecordMapper;
 import com.tianji.learning.service.ILearningLessonService;
+import com.tianji.learning.service.IPointsRecordService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +51,7 @@ public class LearningLessonServiceImpl extends ServiceImpl<LearningLessonMapper,
     private final CourseClient courseClient;
     private final CatalogueClient  catalogueClient;
     private final LearningRecordMapper recordMapper;
+    private final IPointsRecordService pointsRecordService;
     @Override
     @Transactional
     public void addUserLessons(Long userId, List<Long> courseIds) {
@@ -242,7 +244,9 @@ public class LearningLessonServiceImpl extends ServiceImpl<LearningLessonMapper,
         //本周总的计划学习小节数量
         Integer weekTotalPlan = getBaseMapper().queryTotalPlan(userId);
         result.setWeekTotalPlan(weekTotalPlan);
-        //TODO本周学习积分
+        //本周学习积分
+        Integer weekPoints = pointsRecordService.queryUserPointsByTypeAndDate(userId, null, begin, end);
+        result.setWeekPoints(weekPoints);
 
         //查询分页数据
         Page<LearningLesson> p = lambdaQuery()

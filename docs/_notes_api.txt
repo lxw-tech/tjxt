@@ -1,0 +1,26 @@
+﻿=== GET /ls/admin/notes/page ===
+{"tags":["笔记管理"],"summary":"获取笔记分页列表（管理端）","operationId":"getAdminNotesPage","parameters":[{"name":"pageNo","in":"query","description":"页码","schema":{"type":"integer","default":1}},{"name":"pageSize","in":"query","description":"每页数量","schema":{"type":"integer","default":10}},{"name":"courseId","in":"query","description":"课程ID","schema":{"type":"string"}}],"responses":{"200":{"description":"笔记分页列表","content":{"application/json":{"schema":{"$ref":"#/components/schemas/PageResult"}}}}}}
+=== GET /ls/admin/notes/{id} ===
+{"tags":["笔记管理"],"summary":"获取笔记详情（管理端）","operationId":"getAdminNoteDetail","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"笔记详情","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== PUT /ls/admin/notes/{id}/hidden/true ===
+{"tags":["笔记管理"],"summary":"隐藏指定笔记","operationId":"hideAdminNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"隐藏成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== PUT /ls/admin/notes/{id}/hidden/false ===
+{"tags":["笔记管理"],"summary":"显示指定笔记","operationId":"showAdminNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"显示成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== POST /ls/notes ===
+{"tags":["用户端-笔记"],"summary":"新增笔记","operationId":"createNote","requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","properties":{"courseId":{"type":"string","description":"课程ID"},"chapterId":{"type":"string","description":"章节ID"},"sectionId":{"type":"string","description":"小节ID"},"content":{"type":"string","description":"笔记内容"},"isPrivate":{"type":"boolean","description":"是否私密"}}}}}},"responses":{"200":{"description":"新增成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== GET /ls/notes/page ===
+{"tags":["用户端-笔记"],"summary":"分页查询全部笔记","operationId":"getNotesPagePortal","parameters":[{"name":"pageNo","in":"query","description":"页码","schema":{"type":"integer","default":1}},{"name":"pageSize","in":"query","description":"每页数量","schema":{"type":"integer","default":10}},{"name":"courseId","in":"query","description":"课程ID","schema":{"type":"string"}}],"responses":{"200":{"description":"笔记分页列表","content":{"application/json":{"schema":{"$ref":"#/components/schemas/PageResult"}}}}}}
+=== POST /ls/notes/{id} ===
+{"tags":["用户端-笔记"],"summary":"采集笔记","operationId":"collectNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"采集成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== PUT /ls/notes/{id} ===
+{"tags":["用户端-笔记"],"summary":"更新笔记","operationId":"updateNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"requestBody":{"required":true,"content":{"application/json":{"schema":{"type":"object","description":"笔记修改数据（需包含 id）"}}}},"responses":{"200":{"description":"更新成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== DELETE /ls/notes/{id} ===
+{"tags":["用户端-笔记"],"summary":"删除笔记","operationId":"deleteNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"删除成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== POST /ls/notes/gathers/{id} ===
+{"tags":["用户端-笔记"],"summary":"采集笔记","operationId":"gatherNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"采集成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== DELETE /ls/notes/gathers/{id} ===
+{"tags":["用户端-笔记"],"summary":"取消采集笔记","operationId":"ungatherNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"取消成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== POST /ls/note/{id} ===
+{"tags":["用户端-笔记"],"summary":"笔记点赞","operationId":"likeNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"点赞成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}
+=== DELETE /ls/note/{id} ===
+{"tags":["用户端-笔记"],"summary":"取消笔记点赞","operationId":"unlikeNote","parameters":[{"name":"id","in":"path","required":true,"description":"笔记ID","schema":{"type":"string"}}],"responses":{"200":{"description":"取消成功","content":{"application/json":{"schema":{"$ref":"#/components/schemas/ApiResponse"}}}}}}

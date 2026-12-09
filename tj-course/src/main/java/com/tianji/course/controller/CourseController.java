@@ -226,4 +226,10 @@ public class CourseController {
     public CourseAndSectionVO queryCourseAndCatalogById(@PathVariable("id") Long courseId){
         return courseService.queryCourseAndCatalogById(courseId);
     }
+
+    @ApiOperation("根据课程名称关键词查询课程id集合")
+    @GetMapping("/{name}")
+    List<Long> queryCidByName(@PathVariable("name") String name){
+        return courseService.queryCidByName(name);
+    }
 }

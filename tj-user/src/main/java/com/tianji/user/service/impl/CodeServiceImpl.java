@@ -43,15 +43,8 @@ public class CodeServiceImpl implements ICodeService {
                     .set(USER_VERIFY_CODE_KEY + phone, code, USER_VERIFY_CODE_TTL);
 
         }
-        // 4.发送短信
-        log.debug("发送短信验证码：{}", code);
-        SmsInfoDTO info = new SmsInfoDTO();
-        info.setPhones(CollUtils.singletonList(phone));
-        info.setTemplateCode(SmsTemplate.VERIFY_CODE.toString());
-        Map<String, String> params = new HashMap<>(1);
-        params.put(VERIFY_CODE_PARAM_NAME, code);
-        info.setTemplateParams(params);
-        asyncSmsClient.sendMessage(info);
+        // 4.mock 发送短信：这里仅打印日志，不真实调用短信服务
+        log.info("【mock 短信】验证码已发送至手机号 {}，验证码为：{}", phone, code);
     }
 
     @Override

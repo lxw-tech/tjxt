@@ -54,10 +54,11 @@ public class LikedRecordServiceImpl extends ServiceImpl<LikedRecordMapper, Liked
     }
 
     @Override
-    public Set<Long> isBizLiked(List<Long> bizIds) {
+    public Set<Long> isBizLiked(String bizType, List<Long> bizIds) {
         Long userId = UserContext.getUser();
         List<LikedRecord> list = lambdaQuery()
                 .in(LikedRecord::getBizId, bizIds)
+                .eq(LikedRecord::getBizType, bizType)
                 .eq(LikedRecord::getUserId, userId)
                 .list();
         return list.stream().map(LikedRecord::getBizId).collect(Collectors.toSet());

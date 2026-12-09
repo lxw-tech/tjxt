@@ -1,5 +1,8 @@
 package com.tianji.exam.constants;
 
+import com.baomidou.mybatisplus.annotation.EnumValue;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import com.tianji.common.enums.BaseEnum;
 import lombok.Getter;
 
@@ -12,22 +15,26 @@ public enum QuestionType implements BaseEnum {
     JUDGE(4, "判断题"),
     SUBJECTIVE(5, "主观题"),
     ;
-    int value;
-    String desc;
+
+    @JsonValue
+    @EnumValue
+    private final int value;
+
+    private final String desc;
 
     QuestionType(int value, String desc) {
         this.value = value;
         this.desc = desc;
     }
 
-
-    public static QuestionType of(Integer value){
+    @JsonCreator(mode = JsonCreator.Mode.DELEGATING)
+    public static QuestionType of(Integer value) {
         if (value == null) {
             return null;
         }
-        for (QuestionType status : values()) {
-            if (status.equalsValue(value)) {
-                return status;
+        for (QuestionType type : values()) {
+            if (type.equalsValue(value)) {
+                return type;
             }
         }
         return null;

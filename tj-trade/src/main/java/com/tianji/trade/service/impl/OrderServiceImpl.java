@@ -39,9 +39,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static com.tianji.common.constants.ErrorInfo.Msg.OPERATE_FAILED;
@@ -78,9 +80,16 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         // 2.1.计算订单金额
         Integer totalAmount = courseInfos.stream()
                 .map(CourseSimpleInfoDTO::getPrice).reduce(Integer::sum).orElse(0);
-        // TODO 2.2.计算优惠金额
-        order.setDiscountAmount(0);
-        Integer realAmount = totalAmount - order.getDiscountAmount();
+        // 2.2.计算优惠金额
+        List<OrderCourseDTO> orderCourses = courseInfos.stream()
+                .map(ci -> new OrderCourseDTO().setId(ci.getId()).setCateId(ci.getThirdCateId()).setPrice(ci.getPrice()))
+                .collect(Collectors.toList());
+        Integer discountAmount = getDiscountAmount(placeOrderDTO.getCouponIds(), orderCourses);
+        if (discountAmount > totalAmount) {
+            discountAmount = totalAmount;
+        }
+        order.setDiscountAmount(discountAmount);
+        Integer realAmount = totalAmount - discountAmount;
         // 2.3.封装其它信息
         order.setUserId(userId);
         order.setTotalAmount(totalAmount);
@@ -95,6 +104,10 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         List<OrderDetail> orderDetails = new ArrayList<>(courseInfos.size());
         for (CourseSimpleInfoDTO courseInfo : courseInfos) {
             orderDetails.add(packageOrderDetail(courseInfo, order));
+        }
+        // 3.1.优惠金额分摊到订单明细
+        if (discountAmount > 0) {
+            distributeDiscountAmount(orderDetails, discountAmount);
         }
 
         // 4.写入数据库
@@ -196,7 +209,6 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         List<OrderCourseVO> courses = BeanUtils.copyList(courseInfos, OrderCourseVO.class);
         // 2.计算总价
         int total = courseInfos.stream().mapToInt(CourseSimpleInfoDTO::getPrice).sum();
-        // TODO 3.计算折扣
         List<OrderCourseDTO> orderCourses = courseInfos.stream()
                         .map(ci -> new OrderCourseDTO().setId(ci.getId()).setCateId(ci.getThirdCateId()).setPrice(ci.getPrice()))
                         .collect(Collectors.toList());
@@ -213,6 +225,49 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         return vo;
     }
 
+    /**
+     * 根据用户选中的优惠券id，匹配最优优惠方案，返回优惠金额
+     */
+    private Integer getDiscountAmount(List<Long> couponIds, List<OrderCourseDTO> orderCourses) {
+        if (CollUtils.isEmpty(couponIds)) {
+            return 0;
+        }
+        List<CouponDiscountDTO> solutions = promotionClient.findDiscountSolution(orderCourses);
+        if (CollUtils.isEmpty(solutions)) {
+            return 0;
+        }
+        Set<Long> target = new HashSet<>(couponIds);
+        return solutions.stream()
+                .filter(s -> s.getIds() != null && target.equals(new HashSet<>(s.getIds())))
+                .map(CouponDiscountDTO::getDiscountAmount)
+                .findFirst()
+                .orElse(0);
+    }
+
+    /**
+     * 将订单优惠金额按价格占比分摊到各订单明细
+     */
+    private void distributeDiscountAmount(List<OrderDetail> orderDetails, Integer discountAmount) {
+        int total = orderDetails.stream().mapToInt(OrderDetail::getPrice).sum();
+        if (total <= 0) {
+            return;
+        }
+        int allocated = 0;
+        for (int i = 0; i < orderDetails.size(); i++) {
+            OrderDetail detail = orderDetails.get(i);
+            int detailDiscount;
+            if (i == orderDetails.size() - 1) {
+                // 最后一笔吃掉分摊余数，保证明细优惠总和与订单优惠一致
+                detailDiscount = discountAmount - allocated;
+            } else {
+                detailDiscount = (int) ((long) discountAmount * detail.getPrice() / total);
+                allocated += detailDiscount;
+            }
+            detail.setDiscountAmount(detailDiscount);
+            detail.setRealPayAmount(detail.getPrice() - detailDiscount);
+        }
+    }
+
     private OrderDetail packageOrderDetail(CourseSimpleInfoDTO courseInfo, Order order) {
         OrderDetail detail = new OrderDetail();
         detail.setUserId(order.getUserId());
@@ -223,7 +278,7 @@ public class OrderServiceImpl extends ServiceImpl<OrderMapper, Order> implements
         detail.setCoverUrl(courseInfo.getCoverUrl());
         detail.setName(courseInfo.getName());
         detail.setValidDuration(courseInfo.getValidDuration());
-        detail.setDiscountAmount(0);// TODO 计算优惠金额
+        detail.setDiscountAmount(0);
         detail.setRealPayAmount(courseInfo.getPrice() - detail.getDiscountAmount());
         return detail;
     }

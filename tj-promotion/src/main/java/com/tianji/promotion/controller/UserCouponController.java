@@ -3,6 +3,9 @@ package com.tianji.promotion.controller;
 
 import com.tianji.api.dto.promotion.CouponDiscountDTO;
 import com.tianji.api.dto.promotion.OrderCourseDTO;
+import com.tianji.common.domain.dto.PageDTO;
+import com.tianji.common.domain.query.PageQuery;
+import com.tianji.promotion.domain.vo.UserCouponVO;
 import com.tianji.promotion.service.IDiscountService;
 import com.tianji.promotion.service.IUserCouponService;
 import io.swagger.annotations.Api;
@@ -46,5 +49,11 @@ public class UserCouponController {
     @PostMapping("/available")
     public List<CouponDiscountDTO> findDiscountSolution(@RequestBody List<OrderCourseDTO> orderCourses){
         return discountService.findDiscountSolution(orderCourses);
+    }
+
+    @ApiOperation("分页查询我的优惠券")
+    @GetMapping("/page")
+    public PageDTO<UserCouponVO> queryMyCouponPage(PageQuery query){
+        return userCouponService.queryMyCouponPage(query);
     }
 }

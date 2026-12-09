@@ -1,0 +1,2565 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "天机学堂 API 接口文档",
+    "description": "天机学堂（tjxt）管理后台（tj-admin）+ 用户端（tj-portal）全量接口文档，可直接导入 Apifox。\n\n服务前缀说明：\n- /as 认证中心\n- /us 用户中心\n- /cs 课程中心\n- /ms 媒资中心\n- /ts 交易中心\n- /prs 促销中心\n- /ls 学习中心\n- /es 考试中心\n- /ss 搜索中心\n- /ds 数据中心\n- /rs 点赞（用户端）\n- /ps 优惠券（旧版）\n\n统一响应结构：{ code, msg, data }，code=200 表示成功，code=401 表示未登录。",
+    "version": "1.0.0",
+    "contact": { "name": "天机学堂开发团队" }
+  },
+  "servers": [
+    { "url": "https://tjxt-admin-t.itheima.net/api", "description": "管理后台 - 测试环境" },
+    { "url": "https://tjxt-user-t.itheima.net/api", "description": "用户端 - 测试环境" },
+    { "url": "http://api.tianji.com", "description": "本地开发环境" }
+  ],
+  "tags": [
+    { "name": "登录认证", "description": "登录、退出、验证码、注册" },
+    { "name": "用户管理", "description": "用户信息、用户增删改查、密码与状态" },
+    { "name": "员工管理", "description": "员工列表、角色列表" },
+    { "name": "学生管理", "description": "学生列表、学生密码" },
+    { "name": "教师管理", "description": "教师列表" },
+    { "name": "课程分类", "description": "分类增删改查、启用停用" },
+    { "name": "课程管理", "description": "课程基本信息、目录、小节、题目、老师、上下架" },
+    { "name": "媒资管理", "description": "媒资上传、删除、授权签名" },
+    { "name": "订单管理", "description": "子订单列表与详情" },
+    { "name": "退款管理", "description": "退款申请、审批" },
+    { "name": "优惠券管理", "description": "优惠券CRUD、发放、暂停、兑换码" },
+    { "name": "问答管理", "description": "问题、回答、隐藏显示（管理端）" },
+    { "name": "笔记管理", "description": "笔记列表、隐藏显示（管理端）" },
+    { "name": "题库管理", "description": "题目增删改查" },
+    { "name": "看板数据", "description": "数据看板、TOP10、今日数据" },
+    { "name": "用户端-课程", "description": "分类、推荐、搜索、课程详情、播放签名" },
+    { "name": "用户端-学习", "description": "课程表、学习计划、学习记录" },
+    { "name": "用户端-问答", "description": "提问、回答、点赞" },
+    { "name": "用户端-笔记", "description": "笔记增删改查、采集、点赞" },
+    { "name": "用户端-订单", "description": "下单、订单列表、取消、删除" },
+    { "name": "用户端-购物车", "description": "购物车增删查" },
+    { "name": "用户端-支付", "description": "支付渠道、支付申请、支付状态" },
+    { "name": "用户端-退款", "description": "退款申请、退款详情" },
+    { "name": "用户端-优惠券", "description": "可领优惠券、我的优惠券、领取、兑换" },
+    { "name": "用户端-考试", "description": "考试记录、提交答案" },
+    { "name": "用户端-积分", "description": "签到、签到记录、今日积分、赛季榜单" },
+    { "name": "用户端-兴趣", "description": "兴趣设置与查询" },
+    { "name": "用户端-用户", "description": "用户信息、修改资料" }
+  ],
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/as/accounts/admin/login": {
+      "post": {
+        "tags": ["登录认证"],
+        "summary": "管理后台登录",
+        "description": "支持账号密码登录（body）与手机号登录（query）两种方式。登录成功后返回 token，前端放入请求头 authorization。",
+        "operationId": "adminLogin",
+        "security": [],
+        "parameters": [
+          { "name": "cellphone", "in": "query", "description": "手机号（手机号登录时使用）", "schema": { "type": "string" } },
+          { "name": "password", "in": "query", "description": "密码（手机号登录时使用）", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "description": "账号密码登录参数",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": { "type": "string", "description": "用户名" },
+                  "password": { "type": "string", "description": "密码" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginResponse" } } }
+          }
+        }
+      }
+    },
+    "/as/accounts/login": {
+      "post": {
+        "tags": ["登录认证"],
+        "summary": "用户端登录",
+        "description": "type=1 账号密码登录（body 传参），type=2 手机号验证码登录（query 传参）。",
+        "operationId": "portalLogin",
+        "security": [],
+        "parameters": [
+          { "name": "cellphone", "in": "query", "description": "手机号（验证码登录）", "schema": { "type": "string" } },
+          { "name": "code", "in": "query", "description": "验证码（验证码登录）", "schema": { "type": "string" } },
+          { "name": "type", "in": "query", "description": "登录类型：1-密码登录，2-验证码登录", "schema": { "type": "integer", "enum": [1, 2] } }
+        ],
+        "requestBody": {
+          "description": "账号密码登录参数",
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": { "type": "string", "description": "用户名" },
+                  "password": { "type": "string", "description": "密码" },
+                  "type": { "type": "integer", "description": "登录类型，固定为 1", "enum": [1] }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "登录成功",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/LoginResponse" } } }
+          }
+        }
+      }
+    },
+    "/as/accounts/logout": {
+      "post": {
+        "tags": ["登录认证"],
+        "summary": "用户端退出登录",
+        "operationId": "portalLogout",
+        "responses": {
+          "200": { "description": "退出成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/as/code/verifycode": {
+      "post": {
+        "tags": ["登录认证"],
+        "summary": "发送短信验证码",
+        "operationId": "sendVerifyCode",
+        "security": [],
+        "parameters": [
+          { "name": "cellphone", "in": "query", "required": true, "description": "手机号", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "发送成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/as/users/register": {
+      "post": {
+        "tags": ["登录认证"],
+        "summary": "用户端账号注册",
+        "operationId": "userRegister",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": { "type": "string", "description": "用户名" },
+                  "password": { "type": "string", "description": "密码" },
+                  "cellphone": { "type": "string", "description": "手机号" },
+                  "code": { "type": "string", "description": "短信验证码" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "注册成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/as/roles": {
+      "get": {
+        "tags": ["员工管理"],
+        "summary": "查询角色列表",
+        "operationId": "getRoleList",
+        "responses": {
+          "200": { "description": "角色列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/us/users/me": {
+      "get": {
+        "tags": ["用户管理", "用户端-用户"],
+        "summary": "获取当前登录用户信息",
+        "operationId": "getCurrentUserInfo",
+        "parameters": [
+          { "name": "params", "in": "query", "description": "预留查询参数", "schema": { "type": "object" } }
+        ],
+        "responses": {
+          "200": { "description": "用户信息", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserInfo" } } } }
+        }
+      }
+    },
+    "/us/users": {
+      "post": {
+        "tags": ["用户管理"],
+        "summary": "新增用户",
+        "operationId": "createUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": { "type": "string", "description": "用户名" },
+                  "password": { "type": "string", "description": "密码" },
+                  "cellphone": { "type": "string", "description": "手机号" },
+                  "roleId": { "type": "string", "description": "角色ID" },
+                  "type": { "type": "integer", "description": "用户类型" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "创建成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "修改当前用户信息",
+        "operationId": "editCurrentUser",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "用户修改数据" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "修改成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/us/users/{id}": {
+      "get": {
+        "tags": ["用户管理"],
+        "summary": "查询指定用户信息",
+        "operationId": "getUserById",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "用户ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "用户信息", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/UserInfo" } } } }
+        }
+      },
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "修改指定用户",
+        "operationId": "editUser",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "用户ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "用户修改数据（需包含 id）" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "修改成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/us/users/{id}/password/default": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "重置密码为默认密码",
+        "operationId": "resetPassword",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "用户ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "重置成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/us/users/{id}/status/{status}": {
+      "put": {
+        "tags": ["用户管理"],
+        "summary": "启用/禁用用户",
+        "operationId": "toggleUserStatus",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "用户ID", "schema": { "type": "string" } },
+          { "name": "status", "in": "path", "required": true, "description": "用户状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "操作成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/us/users/checkCellphone": {
+      "get": {
+        "tags": ["用户管理"],
+        "summary": "校验手机号是否存在",
+        "operationId": "checkCellphone",
+        "parameters": [
+          { "name": "cellphone", "in": "query", "required": true, "description": "手机号", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "校验结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/us/users/checkPasswd/{id}": {
+      "get": {
+        "tags": ["用户管理"],
+        "summary": "校验密码是否与原密码一致",
+        "operationId": "checkPasswd",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "用户ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "校验结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/us/staffs/page": {
+      "get": {
+        "tags": ["员工管理"],
+        "summary": "获取员工分页列表",
+        "operationId": "getStaffsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码，默认1", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "name", "in": "query", "description": "员工姓名（模糊搜索）", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "员工分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/us/students/page": {
+      "get": {
+        "tags": ["学生管理"],
+        "summary": "获取学生分页列表",
+        "operationId": "getStudentsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "name", "in": "query", "description": "学生姓名（模糊搜索）", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "学生分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/us/students/password": {
+      "put": {
+        "tags": ["学生管理"],
+        "summary": "修改学生密码",
+        "operationId": "editStudentPassword",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "studentId": { "type": "string", "description": "学生ID" },
+                  "password": { "type": "string", "description": "新密码" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "修改成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/us/teachers/page": {
+      "get": {
+        "tags": ["教师管理"],
+        "summary": "获取教师分页列表",
+        "operationId": "getTeachersPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "name", "in": "query", "description": "教师姓名（模糊搜索）", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "教师分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/cs/categorys/all": {
+      "get": {
+        "tags": ["课程分类", "用户端-课程"],
+        "summary": "获取全部课程分类",
+        "operationId": "getAllCategorys",
+        "responses": {
+          "200": { "description": "分类列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/categorys/list": {
+      "get": {
+        "tags": ["课程分类"],
+        "summary": "获取课程分类列表",
+        "operationId": "getCategoryList",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "name", "in": "query", "description": "分类名称", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "分类列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/cs/categorys/{id}": {
+      "get": {
+        "tags": ["课程分类"],
+        "summary": "获取分类详情",
+        "operationId": "getCategoryDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "分类ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "分类详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["课程分类"],
+        "summary": "删除分类",
+        "operationId": "deleteCategory",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "分类ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/categorys/add": {
+      "post": {
+        "tags": ["课程分类"],
+        "summary": "新增分类",
+        "operationId": "addCategory",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "description": "分类名称" },
+                  "parentId": { "type": "string", "description": "父分类ID，顶级为0" },
+                  "sort": { "type": "integer", "description": "排序值" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "新增成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/categorys/update": {
+      "put": {
+        "tags": ["课程分类"],
+        "summary": "编辑分类",
+        "operationId": "updateCategory",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "description": "分类ID" },
+                  "name": { "type": "string", "description": "分类名称" },
+                  "parentId": { "type": "string", "description": "父分类ID" },
+                  "sort": { "type": "integer", "description": "排序值" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "编辑成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/categorys/disableOrEnable": {
+      "put": {
+        "tags": ["课程分类"],
+        "summary": "分类停用或启用",
+        "operationId": "disableOrEnableCategory",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "description": "分类ID" },
+                  "status": { "type": "integer", "description": "状态：1-启用，0-停用" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "操作成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/simpleInfo/list": {
+      "get": {
+        "tags": ["课程分类", "课程管理"],
+        "summary": "获取课程简单信息列表",
+        "operationId": "getCoursesSimpleList",
+        "parameters": [
+          { "name": "params", "in": "query", "description": "预留查询参数", "schema": { "type": "object" } }
+        ],
+        "responses": {
+          "200": { "description": "课程简单信息列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/page": {
+      "get": {
+        "tags": ["课程管理"],
+        "summary": "获取课程分页列表",
+        "operationId": "getCoursesPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "name", "in": "query", "description": "课程名称（模糊搜索）", "schema": { "type": "string" } },
+          { "name": "categoryId", "in": "query", "description": "课程分类ID", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "description": "课程状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "课程分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/cs/courses/baseInfo/{id}": {
+      "get": {
+        "tags": ["课程管理", "用户端-课程"],
+        "summary": "获取课程基本信息",
+        "description": "see=0 管理端查看（默认），see=1 用户端查看。",
+        "operationId": "getCourseBaseInfo",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } },
+          { "name": "see", "in": "query", "description": "查看端：0-管理端，1-用户端", "schema": { "type": "integer", "enum": [0, 1], "default": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "课程基本信息", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CourseBaseInfo" } } } }
+        }
+      }
+    },
+    "/cs/courses/baseInfo/save": {
+      "post": {
+        "tags": ["课程管理"],
+        "summary": "保存课程基本信息",
+        "operationId": "saveCourseBaseInfo",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/CourseBaseInfo" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "保存成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/checkName": {
+      "get": {
+        "tags": ["课程管理"],
+        "summary": "课程名称是否存在校验",
+        "operationId": "checkCourseName",
+        "parameters": [
+          { "name": "name", "in": "query", "required": true, "description": "课程名称", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "校验结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/delete/{id}": {
+      "delete": {
+        "tags": ["课程管理"],
+        "summary": "删除课程",
+        "operationId": "deleteCourse",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/catas/{id}": {
+      "get": {
+        "tags": ["课程管理", "用户端-课程"],
+        "summary": "获取课程目录（章节/小节）",
+        "description": "管理端可传 see=0；用户端传 see=1。withPractice=0 表示不返回练习内容。",
+        "operationId": "getCourseCatalogs",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } },
+          { "name": "see", "in": "query", "description": "查看端：0-管理端，1-用户端", "schema": { "type": "integer", "enum": [0, 1] } },
+          { "name": "withPractice", "in": "query", "description": "是否包含练习：0-不包含，1-包含", "schema": { "type": "integer", "enum": [0, 1] } }
+        ],
+        "responses": {
+          "200": { "description": "课程目录", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/catas/index/list/{id}": {
+      "get": {
+        "tags": ["课程管理", "用户端-课程"],
+        "summary": "获取课程小节索引列表",
+        "description": "用户端问答详情页下拉使用。",
+        "operationId": "getCourseCatalogIndexList",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "小节列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/catas/save/{id}/{step}": {
+      "post": {
+        "tags": ["课程管理"],
+        "summary": "保存课程目录（章节/小节）",
+        "operationId": "saveCourseCatalogs",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } },
+          { "name": "step", "in": "path", "required": true, "description": "步骤序号", "schema": { "type": "integer" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "array", "description": "目录数据集合", "items": { "type": "object" } }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "保存成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/generator": {
+      "get": {
+        "tags": ["课程管理"],
+        "summary": "生成阶段测试（返回测试ID）",
+        "operationId": "generateTopic",
+        "responses": {
+          "200": { "description": "测试ID", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/media/save/{id}": {
+      "post": {
+        "tags": ["课程管理"],
+        "summary": "保存课程视频信息",
+        "operationId": "saveCourseMedia",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "视频数据" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "保存成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/subjects/get/{id}": {
+      "get": {
+        "tags": ["课程管理"],
+        "summary": "获取小节内的题目列表",
+        "operationId": "getCourseSubjects",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "小节ID", "schema": { "type": "string" } },
+          { "name": "see", "in": "query", "description": "查看端：0-管理端", "schema": { "type": "integer", "enum": [0, 1], "default": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "题目列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/subjects/save/{id}": {
+      "post": {
+        "tags": ["课程管理"],
+        "summary": "保存小节或练习中的题目",
+        "operationId": "saveCourseSubjects",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "小节ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "题目数据" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "保存成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/teachers/{id}": {
+      "get": {
+        "tags": ["课程管理", "用户端-课程"],
+        "summary": "获取课程关联老师",
+        "description": "see=0 管理端，see=1 用户端。",
+        "operationId": "getCourseTeachers",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } },
+          { "name": "see", "in": "query", "description": "查看端：0-管理端，1-用户端", "schema": { "type": "integer", "enum": [0, 1], "default": 0 } }
+        ],
+        "responses": {
+          "200": { "description": "老师信息", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/teachers/save": {
+      "post": {
+        "tags": ["课程管理"],
+        "summary": "保存课程老师信息",
+        "operationId": "saveCourseTeachers",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "description": "课程ID" },
+                  "teacherIds": { "type": "array", "items": { "type": "string" }, "description": "老师ID列表" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "保存成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/upShelf": {
+      "post": {
+        "tags": ["课程管理"],
+        "summary": "课程上架",
+        "operationId": "upShelfCourse",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "description": "课程ID" },
+                  "publishTime": { "type": "string", "format": "date-time", "description": "上架时间" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "上架成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/checkBeforeUpShelf/{id}": {
+      "get": {
+        "tags": ["课程管理"],
+        "summary": "上架前校验",
+        "operationId": "checkBeforeUpShelf",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "校验结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/downShelf": {
+      "post": {
+        "tags": ["课程管理"],
+        "summary": "课程下架",
+        "operationId": "downShelfCourse",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "description": "课程ID" },
+                  "publishTime": { "type": "string", "format": "date-time", "description": "下架时间" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "下架成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/cs/courses/{id}/catalogs": {
+      "get": {
+        "tags": ["用户端-课程"],
+        "summary": "获取课程学习目录",
+        "operationId": "getLearningCatalogs",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "课程目录", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ms/medias": {
+      "get": {
+        "tags": ["媒资管理"],
+        "summary": "获取媒资分页列表",
+        "operationId": "getMedias",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "filename", "in": "query", "description": "文件名（模糊搜索）", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "媒资分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      },
+      "post": {
+        "tags": ["媒资管理"],
+        "summary": "上传视频后保存媒资信息",
+        "operationId": "saveMedia",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "filename": { "type": "string", "description": "文件名" },
+                  "fileId": { "type": "string", "description": "云点播文件ID" },
+                  "mediaUrl": { "type": "string", "description": "播放地址" },
+                  "coverUrl": { "type": "string", "description": "封面地址" },
+                  "duration": { "type": "number", "description": "时长（秒）" },
+                  "size": { "type": "integer", "description": "文件大小（字节）" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "保存成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["媒资管理"],
+        "summary": "批量删除媒资",
+        "operationId": "batchDeleteMedias",
+        "parameters": [
+          { "name": "ids", "in": "query", "required": true, "description": "媒资ID列表，逗号分隔", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ms/medias/{id}": {
+      "delete": {
+        "tags": ["媒资管理"],
+        "summary": "删除单个媒资",
+        "operationId": "deleteMedia",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "媒资ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ms/medias/signature/upload": {
+      "get": {
+        "tags": ["媒资管理"],
+        "summary": "获取上传视频的授权签名",
+        "operationId": "getUploadSignature",
+        "responses": {
+          "200": { "description": "上传签名", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ms/medias/signature/preview": {
+      "get": {
+        "tags": ["媒资管理"],
+        "summary": "管理端获取预览视频授权签名",
+        "operationId": "getPreviewSignature",
+        "parameters": [
+          { "name": "fileId", "in": "query", "description": "云点播文件ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "预览签名", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ms/medias/signature/play": {
+      "get": {
+        "tags": ["用户端-课程"],
+        "summary": "用户端获取播放视频授权签名",
+        "operationId": "getPlaySignature",
+        "parameters": [
+          { "name": "fileId", "in": "query", "description": "云点播文件ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "播放签名", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/order-details/page": {
+      "get": {
+        "tags": ["订单管理"],
+        "summary": "获取子订单分页列表",
+        "operationId": "getOrderDetailsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "status", "in": "query", "description": "订单状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "子订单分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ts/order-details/{id}": {
+      "get": {
+        "tags": ["订单管理"],
+        "summary": "获取子订单详情",
+        "operationId": "getOrderDetailsDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "订单ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "订单详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ps/coupon": {
+      "post": {
+        "tags": ["订单管理"],
+        "summary": "新增优惠券（旧版）",
+        "operationId": "addCoupon",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "优惠券数据" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "新增成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ps/coupon/{id}": {
+      "put": {
+        "tags": ["订单管理"],
+        "summary": "编辑优惠券（旧版）",
+        "operationId": "editCoupon",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "优惠券ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "优惠券数据" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "编辑成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/refund-apply": {
+      "post": {
+        "tags": ["退款管理", "用户端-退款"],
+        "summary": "提交退款申请",
+        "operationId": "applyRefund",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orderId": { "type": "string", "description": "订单ID" },
+                  "reason": { "type": "string", "description": "退款原因" },
+                  "amount": { "type": "number", "description": "退款金额（元）" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "申请成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/refund-apply/page": {
+      "get": {
+        "tags": ["退款管理"],
+        "summary": "获取退款申请分页列表",
+        "operationId": "getRefundApplyPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "status", "in": "query", "description": "审批状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "退款申请分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ts/refund-apply/{id}": {
+      "get": {
+        "tags": ["退款管理"],
+        "summary": "获取退款申请详情（管理端）",
+        "operationId": "getRefundApplyDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "退款申请ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "退款详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/refund-apply/approval": {
+      "put": {
+        "tags": ["退款管理"],
+        "summary": "退款审批",
+        "operationId": "approveRefund",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "description": "退款申请ID" },
+                  "approve": { "type": "boolean", "description": "是否同意退款" },
+                  "remark": { "type": "string", "description": "审批意见" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "审批完成", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/refund-apply/next": {
+      "get": {
+        "tags": ["退款管理"],
+        "summary": "获取下一个待审批退款订单",
+        "operationId": "getNextRefundApply",
+        "responses": {
+          "200": { "description": "下一个待审批订单", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/refund-apply/detail/{id}": {
+      "get": {
+        "tags": ["用户端-退款"],
+        "summary": "获取退款详情（用户端）",
+        "operationId": "getRefundDetailPortal",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "退款申请ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "退款详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/prs/coupons/page": {
+      "get": {
+        "tags": ["优惠券管理"],
+        "summary": "获取优惠券分页列表",
+        "operationId": "getCouponsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "name", "in": "query", "description": "优惠券名称", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "description": "发放状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "优惠券分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/prs/coupons": {
+      "post": {
+        "tags": ["优惠券管理"],
+        "summary": "新增优惠券",
+        "operationId": "createCoupon",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Coupon" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "新增成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/prs/coupons/{id}": {
+      "get": {
+        "tags": ["优惠券管理"],
+        "summary": "获取优惠券详情",
+        "operationId": "getCouponDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "优惠券ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "优惠券详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "put": {
+        "tags": ["优惠券管理"],
+        "summary": "修改优惠券",
+        "operationId": "updateCoupon",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "优惠券ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/Coupon" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "修改成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["优惠券管理"],
+        "summary": "删除优惠券",
+        "operationId": "deleteCoupon",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "优惠券ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/prs/coupons/{id}/pause": {
+      "put": {
+        "tags": ["优惠券管理"],
+        "summary": "暂停优惠券发放",
+        "operationId": "pauseCoupon",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "优惠券ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "暂停成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/prs/coupons/{id}/issue": {
+      "put": {
+        "tags": ["优惠券管理"],
+        "summary": "发放优惠券",
+        "operationId": "issueCoupon",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "优惠券ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "发放参数" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "发放成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/prs/codes/page": {
+      "get": {
+        "tags": ["优惠券管理"],
+        "summary": "获取兑换码分页列表",
+        "operationId": "getCodesPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "兑换码分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/prs/coupons/list": {
+      "get": {
+        "tags": ["用户端-优惠券"],
+        "summary": "获取可领取优惠券列表",
+        "operationId": "getCollectableCoupons",
+        "parameters": [
+          { "name": "params", "in": "query", "description": "查询参数", "schema": { "type": "object" } }
+        ],
+        "responses": {
+          "200": { "description": "可领优惠券列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/prs/user-coupons/page": {
+      "get": {
+        "tags": ["用户端-优惠券"],
+        "summary": "获取我的优惠券分页列表",
+        "operationId": "getUserCouponsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "status", "in": "query", "description": "优惠券状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "我的优惠券列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/prs/user-coupons/{id}/receive": {
+      "post": {
+        "tags": ["用户端-优惠券"],
+        "summary": "领取优惠券",
+        "operationId": "receiveCoupon",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "优惠券ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "领取成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/prs/user-coupons/{code}/exchange": {
+      "post": {
+        "tags": ["用户端-优惠券"],
+        "summary": "兑换码兑换优惠券",
+        "operationId": "exchangeCoupon",
+        "parameters": [
+          { "name": "code", "in": "path", "required": true, "description": "兑换码", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "兑换成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/admin/questions/page": {
+      "get": {
+        "tags": ["问答管理"],
+        "summary": "获取问答分页列表（管理端）",
+        "operationId": "getAdminQuestionsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "courseId", "in": "query", "description": "课程ID", "schema": { "type": "string" } },
+          { "name": "chapterId", "in": "query", "description": "章节ID", "schema": { "type": "string" } },
+          { "name": "status", "in": "query", "description": "状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "问答分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ls/admin/questions/{id}": {
+      "get": {
+        "tags": ["问答管理"],
+        "summary": "获取问题详情（管理端）",
+        "operationId": "getAdminQuestionDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "问题ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "问题详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/admin/questions/{id}/hidden/{hidden}": {
+      "put": {
+        "tags": ["问答管理"],
+        "summary": "隐藏/显示问题",
+        "operationId": "toggleQuestionHidden",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "问题ID", "schema": { "type": "string" } },
+          { "name": "hidden", "in": "path", "required": true, "description": "是否隐藏：true-隐藏，false-显示", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": { "description": "操作成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/admin/replies/page": {
+      "get": {
+        "tags": ["问答管理"],
+        "summary": "根据问题ID分页查询回答列表",
+        "operationId": "getAdminRepliesPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "questionId", "in": "query", "description": "问题ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "回答分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ls/admin/replies/{id}": {
+      "get": {
+        "tags": ["问答管理"],
+        "summary": "获取回答详情（管理端）",
+        "operationId": "getAdminReplyDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "回答ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "回答详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/admin/replies/{id}/hidden/{hidden}": {
+      "put": {
+        "tags": ["问答管理"],
+        "summary": "隐藏/显示回答",
+        "operationId": "toggleReplyHidden",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "回答ID", "schema": { "type": "string" } },
+          { "name": "hidden", "in": "path", "required": true, "description": "是否隐藏：true-隐藏，false-显示", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": { "description": "操作成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/replies": {
+      "post": {
+        "tags": ["问答管理", "用户端-问答"],
+        "summary": "提交回答",
+        "operationId": "postReply",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "questionId": { "type": "string", "description": "问题ID" },
+                  "content": { "type": "string", "description": "回答内容" },
+                  "authorId": { "type": "string", "description": "作者ID" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "提交成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/likes": {
+      "post": {
+        "tags": ["问答管理"],
+        "summary": "点赞/取消点赞（管理端）",
+        "operationId": "postLikeAdmin",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LikeRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "操作成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/rs/likes": {
+      "post": {
+        "tags": ["用户端-问答"],
+        "summary": "点赞/取消点赞（用户端）",
+        "operationId": "postLikePortal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LikeRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "操作成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/admin/notes/page": {
+      "get": {
+        "tags": ["笔记管理"],
+        "summary": "获取笔记分页列表（管理端）",
+        "operationId": "getAdminNotesPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "courseId", "in": "query", "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "笔记分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ls/admin/notes/{id}": {
+      "get": {
+        "tags": ["笔记管理"],
+        "summary": "获取笔记详情（管理端）",
+        "operationId": "getAdminNoteDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "笔记详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/admin/notes/{id}/hidden/true": {
+      "put": {
+        "tags": ["笔记管理"],
+        "summary": "隐藏指定笔记",
+        "operationId": "hideAdminNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "隐藏成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/admin/notes/{id}/hidden/false": {
+      "put": {
+        "tags": ["笔记管理"],
+        "summary": "显示指定笔记",
+        "operationId": "showAdminNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "显示成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/questions/page": {
+      "get": {
+        "tags": ["题库管理"],
+        "summary": "获取题目分页列表",
+        "operationId": "getQuestionsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "name", "in": "query", "description": "题目名称（模糊搜索）", "schema": { "type": "string" } },
+          { "name": "difficulty", "in": "query", "description": "难度", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "题目分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/es/questions": {
+      "post": {
+        "tags": ["题库管理"],
+        "summary": "新增题目",
+        "operationId": "createQuestion",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string", "description": "题目名称" },
+                  "type": { "type": "integer", "description": "题目类型" },
+                  "difficulty": { "type": "integer", "description": "难度" },
+                  "options": { "type": "array", "items": { "type": "string" }, "description": "选项" },
+                  "answers": { "type": "array", "items": { "type": "string" }, "description": "答案" },
+                  "analysis": { "type": "string", "description": "解析" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "新增成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/questions/checkName": {
+      "get": {
+        "tags": ["题库管理"],
+        "summary": "题目名称是否存在校验",
+        "operationId": "checkQuestionName",
+        "parameters": [
+          { "name": "name", "in": "query", "required": true, "description": "题目名称", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "校验结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/questions/listOfBiz": {
+      "get": {
+        "tags": ["题库管理"],
+        "summary": "根据业务ID查询题目列表",
+        "operationId": "getQuestionsOfBiz",
+        "parameters": [
+          { "name": "bizId", "in": "query", "required": true, "description": "业务ID（小节ID/测试ID）", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "题目列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/questions/{id}": {
+      "get": {
+        "tags": ["题库管理"],
+        "summary": "获取题目详情",
+        "operationId": "getQuestionDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "题目ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "题目详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "put": {
+        "tags": ["题库管理"],
+        "summary": "编辑题目",
+        "operationId": "updateQuestion",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "题目ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "题目数据（需包含 id）" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "编辑成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["题库管理"],
+        "summary": "删除题目",
+        "operationId": "deleteQuestion",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "题目ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ds/data/board": {
+      "get": {
+        "tags": ["看板数据"],
+        "summary": "获取看板数据",
+        "operationId": "getDataBoard",
+        "parameters": [
+          { "name": "params", "in": "query", "description": "查询参数（时间范围等）", "schema": { "type": "object" } }
+        ],
+        "responses": {
+          "200": { "description": "看板数据", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ds/data/top10": {
+      "get": {
+        "tags": ["看板数据"],
+        "summary": "获取 TOP10 数据",
+        "operationId": "getDataTop10",
+        "responses": {
+          "200": { "description": "TOP10 数据", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ds/data/today": {
+      "get": {
+        "tags": ["看板数据"],
+        "summary": "获取今日数据",
+        "operationId": "getDataToday",
+        "responses": {
+          "200": { "description": "今日数据", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ss/recommend/{type}": {
+      "get": {
+        "tags": ["用户端-课程"],
+        "summary": "获取课程推荐列表",
+        "operationId": "getRecommendCourses",
+        "parameters": [
+          { "name": "type", "in": "path", "required": true, "description": "推荐类型", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "推荐课程列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ss/interests/{id}/courses": {
+      "get": {
+        "tags": ["用户端-课程"],
+        "summary": "根据兴趣分类查询课程列表（倒序10条）",
+        "operationId": "getCoursesByInterest",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "兴趣/分类ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "课程列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ss/courses/portal": {
+      "get": {
+        "tags": ["用户端-课程"],
+        "summary": "课程搜索（用户端）",
+        "operationId": "searchCoursesPortal",
+        "parameters": [
+          { "name": "keyword", "in": "query", "description": "搜索关键字", "schema": { "type": "string" } },
+          { "name": "categoryId", "in": "query", "description": "分类ID", "schema": { "type": "string" } },
+          { "name": "sort", "in": "query", "description": "排序方式", "schema": { "type": "string" } },
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "课程搜索结果", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ss/interests": {
+      "get": {
+        "tags": ["用户端-兴趣"],
+        "summary": "查询我的兴趣爱好",
+        "operationId": "getInterests",
+        "parameters": [
+          { "name": "params", "in": "query", "description": "查询参数", "schema": { "type": "object" } }
+        ],
+        "responses": {
+          "200": { "description": "兴趣列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "post": {
+        "tags": ["用户端-兴趣"],
+        "summary": "新增兴趣爱好",
+        "operationId": "createInterests",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "interestIds": { "type": "array", "items": { "type": "string" }, "description": "兴趣ID集合" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "保存成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/plans": {
+      "get": {
+        "tags": ["用户端-学习"],
+        "summary": "获取学习计划",
+        "operationId": "getLearningPlan",
+        "parameters": [
+          { "name": "params", "in": "query", "description": "查询参数", "schema": { "type": "object" } }
+        ],
+        "responses": {
+          "200": { "description": "学习计划", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/lessons/{courseId}": {
+      "get": {
+        "tags": ["用户端-学习"],
+        "summary": "查询当前用户指定课程的学习信息",
+        "description": "返回 null 代表未购买该课程。",
+        "operationId": "getCourseLearning",
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "学习信息", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["用户端-学习"],
+        "summary": "将指定课程从课程表移除",
+        "operationId": "deleteMyLesson",
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "移除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/lessons/page": {
+      "get": {
+        "tags": ["用户端-学习"],
+        "summary": "查询我的课程表（分页）",
+        "operationId": "getMyLessonsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "status", "in": "query", "description": "学习状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "课程表分页数据", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ls/lessons/now": {
+      "get": {
+        "tags": ["用户端-学习"],
+        "summary": "查询我正在学习的课程",
+        "operationId": "getMyLearningNow",
+        "responses": {
+          "200": { "description": "正在学习的课程", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/lessons/plans": {
+      "get": {
+        "tags": ["用户端-学习"],
+        "summary": "查询我的学习计划",
+        "operationId": "getMyPlans",
+        "responses": {
+          "200": { "description": "学习计划列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "post": {
+        "tags": ["用户端-学习"],
+        "summary": "创建学习计划",
+        "operationId": "createLearningPlan",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "courseId": { "type": "string", "description": "课程ID" },
+                  "weekFrequency": { "type": "integer", "description": "每周学习次数" },
+                  "startTime": { "type": "string", "format": "date", "description": "开始日期" },
+                  "endTime": { "type": "string", "format": "date", "description": "结束日期" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "创建成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/learning-records/lessons/{lessonId}": {
+      "get": {
+        "tags": ["用户端-学习"],
+        "summary": "查询某个课程表的学习记录",
+        "operationId": "getLearningRecords",
+        "parameters": [
+          { "name": "lessonId", "in": "path", "required": true, "description": "课程表ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "学习记录", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/learning-records": {
+      "post": {
+        "tags": ["用户端-学习"],
+        "summary": "新增学习记录（播放小节时提交）",
+        "operationId": "addLearningRecord",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lessonId": { "type": "string", "description": "课程表ID" },
+                  "sectionId": { "type": "string", "description": "小节ID" },
+                  "duration": { "type": "integer", "description": "观看时长（秒）" },
+                  "finished": { "type": "boolean", "description": "是否学完" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "提交成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/sign-records": {
+      "get": {
+        "tags": ["用户端-积分"],
+        "summary": "获取签到记录",
+        "operationId": "getSignRecords",
+        "responses": {
+          "200": { "description": "签到记录", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "post": {
+        "tags": ["用户端-积分"],
+        "summary": "签到打卡，返回本次签到积分",
+        "operationId": "signIn",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "签到参数（可选）" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "签到成功，返回积分值", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/points/today": {
+      "get": {
+        "tags": ["用户端-积分"],
+        "summary": "获取今日积分",
+        "operationId": "getTodayPoints",
+        "responses": {
+          "200": { "description": "今日积分", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/boards": {
+      "get": {
+        "tags": ["用户端-积分"],
+        "summary": "查询指定赛季排行榜信息",
+        "operationId": "getBoards",
+        "parameters": [
+          { "name": "season", "in": "query", "description": "赛季", "schema": { "type": "string" } },
+          { "name": "type", "in": "query", "description": "榜单类型", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "赛季榜单", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/boards/seasons/list": {
+      "get": {
+        "tags": ["用户端-积分"],
+        "summary": "查询赛季列表（下拉选项）",
+        "operationId": "getSeasonOptions",
+        "parameters": [
+          { "name": "params", "in": "query", "description": "查询参数", "schema": { "type": "object" } }
+        ],
+        "responses": {
+          "200": { "description": "赛季列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/questions/page": {
+      "get": {
+        "tags": ["用户端-问答"],
+        "summary": "获取问答分页列表（用户端）",
+        "operationId": "getQuestionsPagePortal",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "courseId", "in": "query", "description": "课程ID", "schema": { "type": "string" } },
+          { "name": "chapterId", "in": "query", "description": "章节ID", "schema": { "type": "string" } },
+          { "name": "onlyMine", "in": "query", "description": "是否只看我的", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": { "description": "问答分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ls/questions": {
+      "post": {
+        "tags": ["用户端-问答"],
+        "summary": "新增提问",
+        "operationId": "createQuestionPortal",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "courseId": { "type": "string", "description": "课程ID" },
+                  "chapterId": { "type": "string", "description": "章节ID" },
+                  "sectionId": { "type": "string", "description": "小节ID" },
+                  "title": { "type": "string", "description": "问题标题" },
+                  "description": { "type": "string", "description": "问题描述" },
+                  "anonymous": { "type": "boolean", "description": "是否匿名" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "提问成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/questions/{id}": {
+      "get": {
+        "tags": ["用户端-问答"],
+        "summary": "获取问题详情（用户端）",
+        "operationId": "getQuestionDetailPortal",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "问题ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "问题详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "put": {
+        "tags": ["用户端-问答"],
+        "summary": "编辑提问",
+        "operationId": "updateQuestionPortal",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "问题ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "问题修改数据" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "编辑成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["用户端-问答"],
+        "summary": "删除提问",
+        "operationId": "deleteQuestionPortal",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "问题ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/replies/page": {
+      "get": {
+        "tags": ["用户端-问答"],
+        "summary": "分页查询回答列表（用户端）",
+        "operationId": "getRepliesPagePortal",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "questionId", "in": "query", "description": "问题ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "回答分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ls/notes": {
+      "post": {
+        "tags": ["用户端-笔记"],
+        "summary": "新增笔记",
+        "operationId": "createNote",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "courseId": { "type": "string", "description": "课程ID" },
+                  "chapterId": { "type": "string", "description": "章节ID" },
+                  "sectionId": { "type": "string", "description": "小节ID" },
+                  "content": { "type": "string", "description": "笔记内容" },
+                  "isPrivate": { "type": "boolean", "description": "是否私密" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "新增成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/notes/page": {
+      "get": {
+        "tags": ["用户端-笔记"],
+        "summary": "分页查询全部笔记",
+        "operationId": "getNotesPagePortal",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "courseId", "in": "query", "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "笔记分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ls/notes/{id}": {
+      "post": {
+        "tags": ["用户端-笔记"],
+        "summary": "采集笔记",
+        "operationId": "collectNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "采集成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "put": {
+        "tags": ["用户端-笔记"],
+        "summary": "更新笔记",
+        "operationId": "updateNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "description": "笔记修改数据（需包含 id）" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "更新成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["用户端-笔记"],
+        "summary": "删除笔记",
+        "operationId": "deleteNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/notes/gathers/{id}": {
+      "post": {
+        "tags": ["用户端-笔记"],
+        "summary": "采集笔记",
+        "operationId": "gatherNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "采集成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["用户端-笔记"],
+        "summary": "取消采集笔记",
+        "operationId": "ungatherNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "取消成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/note/{id}": {
+      "post": {
+        "tags": ["用户端-笔记"],
+        "summary": "笔记点赞",
+        "operationId": "likeNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "点赞成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["用户端-笔记"],
+        "summary": "取消笔记点赞",
+        "operationId": "unlikeNote",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "笔记ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "取消成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/orders/page": {
+      "get": {
+        "tags": ["用户端-订单"],
+        "summary": "查询订单分页列表",
+        "operationId": "getOrdersPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "status", "in": "query", "description": "订单状态", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": { "description": "订单分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/ts/orders/prePlaceOrder": {
+      "get": {
+        "tags": ["用户端-订单"],
+        "summary": "订单结算页信息（可用优惠券、订单ID）",
+        "operationId": "prePlaceOrder",
+        "parameters": [
+          { "name": "courseIds", "in": "query", "description": "课程ID集合，逗号分隔", "schema": { "type": "string" } },
+          { "name": "couponId", "in": "query", "description": "优惠券ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "结算页信息", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/orders/placeOrder": {
+      "post": {
+        "tags": ["用户端-订单"],
+        "summary": "提交订单",
+        "operationId": "placeOrder",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "courseIds": { "type": "array", "items": { "type": "string" }, "description": "课程ID集合" },
+                  "couponId": { "type": "string", "description": "优惠券ID" },
+                  "orderId": { "type": "string", "description": "订单ID" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "下单成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/orders/freeCourse/{id}": {
+      "post": {
+        "tags": ["用户端-订单"],
+        "summary": "报名免费课程",
+        "operationId": "enrollFreeCourse",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "报名成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/orders/{id}/cancel": {
+      "put": {
+        "tags": ["用户端-订单"],
+        "summary": "取消订单",
+        "operationId": "cancelOrder",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "订单ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "取消成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/orders/{id}": {
+      "get": {
+        "tags": ["用户端-订单"],
+        "summary": "查询订单详情",
+        "operationId": "getOrderDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "订单ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "订单详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["用户端-订单"],
+        "summary": "删除订单",
+        "operationId": "deleteOrder",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "订单ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/orders/{orderId}/status": {
+      "get": {
+        "tags": ["用户端-订单"],
+        "summary": "查询订单支付状态",
+        "operationId": "getOrderStatus",
+        "parameters": [
+          { "name": "orderId", "in": "path", "required": true, "description": "订单ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "订单状态", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/carts": {
+      "get": {
+        "tags": ["用户端-购物车"],
+        "summary": "查询购物车列表",
+        "operationId": "getCarts",
+        "responses": {
+          "200": { "description": "购物车列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "post": {
+        "tags": ["用户端-购物车"],
+        "summary": "添加购物车",
+        "operationId": "addCart",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "courseId": { "type": "string", "description": "课程ID" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "添加成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      },
+      "delete": {
+        "tags": ["用户端-购物车"],
+        "summary": "批量删除购物车",
+        "operationId": "deleteCarts",
+        "parameters": [
+          { "name": "ids", "in": "query", "required": true, "description": "购物车ID集合，逗号分隔", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "删除成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/pay/channels": {
+      "get": {
+        "tags": ["用户端-支付"],
+        "summary": "查询支付方式",
+        "operationId": "getPayChannels",
+        "responses": {
+          "200": { "description": "支付方式列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ts/pay/order": {
+      "post": {
+        "tags": ["用户端-支付"],
+        "summary": "获取支付二维码/链接",
+        "operationId": "getPayUrl",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orderId": { "type": "string", "description": "订单ID" },
+                  "payChannel": { "type": "string", "description": "支付渠道" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "支付信息", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/ls/lessons/{courseId}/restart": {
+      "put": {
+        "tags": ["用户端-学习"],
+        "summary": "重新学习课程",
+        "operationId": "restartLesson",
+        "parameters": [
+          { "name": "courseId", "in": "path", "required": true, "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "操作成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/exams/page": {
+      "get": {
+        "tags": ["用户端-考试"],
+        "summary": "分页查询考试列表",
+        "operationId": "getExamsPage",
+        "parameters": [
+          { "name": "pageNo", "in": "query", "description": "页码", "schema": { "type": "integer", "default": 1 } },
+          { "name": "pageSize", "in": "query", "description": "每页数量", "schema": { "type": "integer", "default": 10 } },
+          { "name": "courseId", "in": "query", "description": "课程ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "考试分页列表", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PageResult" } } } }
+        }
+      }
+    },
+    "/es/exams/{id}": {
+      "get": {
+        "tags": ["用户端-考试"],
+        "summary": "查询考试详情",
+        "operationId": "getExamDetail",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "description": "考试ID", "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "考试详情", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/exams": {
+      "get": {
+        "tags": ["用户端-考试"],
+        "summary": "查询考试题目",
+        "operationId": "getExamQuestions",
+        "parameters": [
+          { "name": "params", "in": "query", "description": "查询参数", "schema": { "type": "object" } }
+        ],
+        "responses": {
+          "200": { "description": "考试题目", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/exams/details": {
+      "post": {
+        "tags": ["用户端-考试"],
+        "summary": "提交考试答案",
+        "operationId": "submitExamAnswers",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "examId": { "type": "string", "description": "考试ID" },
+                  "answers": { "type": "array", "items": { "type": "object" }, "description": "答案列表" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "提交成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/exam-records": {
+      "post": {
+        "tags": ["用户端-考试"],
+        "summary": "开始考试（创建考试记录）",
+        "operationId": "startExam",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "examId": { "type": "string", "description": "考试ID" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "开始成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    },
+    "/es/exam-records/details": {
+      "post": {
+        "tags": ["用户端-考试"],
+        "summary": "提交考试记录",
+        "operationId": "submitExamRecord",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": { "type": "string", "description": "考试记录ID" },
+                  "answers": { "type": "array", "items": { "type": "object" }, "description": "答案列表" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "提交成功", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ApiResponse" } } } }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "登录后获取的 token，请求头格式：Authorization: Bearer {token}"
+      }
+    },
+    "schemas": {
+      "ApiResponse": {
+        "type": "object",
+        "description": "统一响应结构",
+        "properties": {
+          "code": { "type": "integer", "description": "状态码，200 表示成功，401 表示未登录", "example": 200 },
+          "msg": { "type": "string", "description": "提示信息", "example": "success" },
+          "data": { "description": "业务数据" }
+        }
+      },
+      "PageResult": {
+        "type": "object",
+        "description": "分页响应结构",
+        "properties": {
+          "code": { "type": "integer", "example": 200 },
+          "msg": { "type": "string", "example": "success" },
+          "data": {
+            "type": "object",
+            "properties": {
+              "total": { "type": "integer", "description": "总条数", "example": 100 },
+              "pages": { "type": "integer", "description": "总页数", "example": 10 },
+              "list": { "type": "array", "items": { "type": "object" }, "description": "数据列表" }
+            }
+          }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "description": "账号密码登录参数",
+        "properties": {
+          "username": { "type": "string", "description": "用户名" },
+          "password": { "type": "string", "description": "密码" },
+          "rememberMe": { "type": "boolean", "description": "是否记住我" }
+        }
+      },
+      "PhoneLoginRequest": {
+        "type": "object",
+        "description": "手机号验证码登录参数",
+        "properties": {
+          "phone": { "type": "string", "description": "手机号" },
+          "code": { "type": "string", "description": "验证码" }
+        }
+      },
+      "LoginResponse": {
+        "type": "object",
+        "description": "登录响应数据",
+        "properties": {
+          "accessToken": { "type": "string", "description": "访问令牌" },
+          "refreshToken": { "type": "string", "description": "刷新令牌" },
+          "expiresIn": { "type": "integer", "description": "过期时间（秒）" }
+        }
+      },
+      "UserInfo": {
+        "type": "object",
+        "description": "用户信息",
+        "properties": {
+          "id": { "type": "string", "description": "用户ID" },
+          "username": { "type": "string", "description": "用户名" },
+          "nickname": { "type": "string", "description": "昵称" },
+          "phone": { "type": "string", "description": "手机号" },
+          "avatar": { "type": "string", "description": "头像地址" },
+          "role": { "type": "string", "description": "角色" }
+        }
+      },
+      "CourseBaseInfo": {
+        "type": "object",
+        "description": "课程基本信息",
+        "properties": {
+          "id": { "type": "string", "description": "课程ID" },
+          "name": { "type": "string", "description": "课程名称" },
+          "coverUrl": { "type": "string", "description": "封面图" },
+          "price": { "type": "number", "description": "课程价格（分）" },
+          "free": { "type": "boolean", "description": "是否免费" },
+          "categoryId": { "type": "string", "description": "分类ID" },
+          "teacherId": { "type": "string", "description": "老师ID" },
+          "sold": { "type": "integer", "description": "销量" },
+          "score": { "type": "number", "description": "评分" }
+        }
+      },
+      "Coupon": {
+        "type": "object",
+        "description": "优惠券信息",
+        "properties": {
+          "id": { "type": "string", "description": "优惠券ID" },
+          "name": { "type": "string", "description": "优惠券名称" },
+          "discountAmount": { "type": "number", "description": "优惠金额" },
+          "thresholdAmount": { "type": "number", "description": "使用门槛金额" },
+          "beginTime": { "type": "string", "format": "date-time", "description": "生效时间" },
+          "endTime": { "type": "string", "format": "date-time", "description": "失效时间" },
+          "status": { "type": "integer", "description": "优惠券状态" }
+        }
+      },
+      "LikeRequest": {
+        "type": "object",
+        "description": "点赞参数",
+        "properties": {
+          "bizId": { "type": "string", "description": "业务ID" },
+          "bizType": { "type": "string", "description": "业务类型" },
+          "liked": { "type": "boolean", "description": "是否点赞" }
+        }
+      }
+    }
+  }
+}

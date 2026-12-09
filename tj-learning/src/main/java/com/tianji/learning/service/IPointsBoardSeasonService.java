@@ -4,6 +4,7 @@ import com.tianji.learning.domain.po.PointsBoardSeason;
 import com.baomidou.mybatisplus.extension.service.IService;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 /**
  * <p>
@@ -16,4 +17,9 @@ import java.time.LocalDateTime;
 public interface IPointsBoardSeasonService extends IService<PointsBoardSeason> {
 
     Integer querySeasonByTime(LocalDateTime time);
+
+    /**
+     * 查询赛季列表（下拉选项）
+     */
+    List<PointsBoardSeason> querySeasonList();
 }

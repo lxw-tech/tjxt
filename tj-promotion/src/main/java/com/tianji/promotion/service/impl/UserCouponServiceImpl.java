@@ -1,9 +1,12 @@
 package com.tianji.promotion.service.impl;
 
 import cn.hutool.core.bean.copier.CopyOptions;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
 import com.tianji.common.autoconfigure.redisson.annotations.Lock;
 import com.tianji.common.constants.MqConstants;
+import com.tianji.common.domain.dto.PageDTO;
+import com.tianji.common.domain.query.PageQuery;
 import com.tianji.common.exceptions.BadRequestException;
 import com.tianji.common.exceptions.BizIllegalException;
 import com.tianji.common.utils.BeanUtils;
@@ -14,6 +17,7 @@ import com.tianji.promotion.domain.dto.UserCouponDTO;
 import com.tianji.promotion.domain.po.Coupon;
 import com.tianji.promotion.domain.po.ExchangeCode;
 import com.tianji.promotion.domain.po.UserCoupon;
+import com.tianji.promotion.domain.vo.UserCouponVO;
 import com.tianji.promotion.enums.UserCouponStatus;
 import com.tianji.promotion.mapper.CouponMapper;
 import com.tianji.promotion.mapper.UserCouponMapper;
@@ -32,9 +36,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 /**
  * <p>
@@ -171,5 +178,34 @@ public class UserCouponServiceImpl extends ServiceImpl<UserCouponMapper, UserCou
         userCoupon.setTermEndTime(termEndTime);
         userCoupon.setStatus(UserCouponStatus.UNUSED);
         save(userCoupon);
+    }
+
+    @Override
+    public PageDTO<UserCouponVO> queryMyCouponPage(PageQuery query) {
+        Long userId = UserContext.getUser();
+        Page<UserCoupon> page = lambdaQuery().eq(UserCoupon::getUserId, userId)
+                .page(query.toMpPageDefaultSortByCreateTimeDesc());
+        List<UserCoupon> userCoupons = page.getRecords();
+        if(userCoupons == null || userCoupons.isEmpty()){
+            return PageDTO.empty(page);
+        }
+        List<Coupon> couponList = new ArrayList<>();
+        userCoupons.stream().map(UserCoupon::getCouponId).forEach(couponId -> {
+            Coupon coupon = couponMapper.selectById(couponId);
+            couponList.add(coupon);
+        });
+        Map<Long, Coupon> couponMap = couponList
+                .stream().collect(Collectors.toMap(Coupon::getId, coupon -> coupon));
+        List<UserCouponVO> voList = new ArrayList<>();
+        for (UserCoupon userCoupon : userCoupons) {
+            UserCouponVO vo = BeanUtils.copyProperties(userCoupon, UserCouponVO.class);
+            vo.setName(couponMap.get(userCoupon.getCouponId()).getName());
+            vo.setDiscountType(couponMap.get(userCoupon.getCouponId()).getDiscountType());
+            vo.setDiscountValue(couponMap.get(userCoupon.getCouponId()).getDiscountValue());
+            vo.setMaxDiscountAmount(couponMap.get(userCoupon.getCouponId()).getMaxDiscountAmount());
+            vo.setThresholdAmount(couponMap.get(userCoupon.getCouponId()).getThresholdAmount());
+            voList.add(vo);
+        }
+        return PageDTO.of(page, voList);
     }
 }

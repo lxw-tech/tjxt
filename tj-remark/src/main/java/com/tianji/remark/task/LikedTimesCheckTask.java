@@ -1,5 +1,6 @@
 package com.tianji.remark.task;
 
+import com.tianji.api.constants.RemarkConstants;
 import com.tianji.remark.service.ILikedRecordService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -10,7 +11,7 @@ import java.util.List;
 public class LikedTimesCheckTask {
 
     //TODO:将其放入配置文件交由NACOS管理
-    private static final List<String> BIZ_TYPES = List.of("QA","NOTE");
+    private static final List<String> BIZ_TYPES = List.of(RemarkConstants.BIZ_TYPE_QA, RemarkConstants.BIZ_TYPE_NOTE);
     private static final int MAX_BIZ_SIZE = 30;
 
     private final ILikedRecordService recordService;

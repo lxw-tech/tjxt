@@ -121,4 +121,6 @@ public interface ICourseService extends IService<Course> {
     List<Long> queryCourseIdByName(String name);
 
     CourseAndSectionVO queryCourseAndCatalogById(Long courseId);
+
+    List<Long> queryCidByName(String name);
 }

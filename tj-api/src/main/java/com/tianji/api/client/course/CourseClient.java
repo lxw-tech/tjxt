@@ -65,4 +65,7 @@ public interface CourseClient {
             @RequestParam(value = "withCatalogue", required = false) boolean withCatalogue,
             @RequestParam(value = "withTeachers", required = false) boolean withTeachers
     );
+
+    @GetMapping("/{name}")
+    List<Long> queryCidByName(String name);
 }

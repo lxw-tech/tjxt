@@ -24,4 +24,6 @@ public interface IPointsRecordService extends IService<PointsRecord> {
 
     List<PointsStatisticsVO> queryMyPointsToday();
 
+    Integer queryUserPointsByTypeAndDate(Long userId, PointsRecordType type, LocalDateTime start, LocalDateTime end);
+
 }

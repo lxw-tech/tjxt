@@ -22,16 +22,13 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ZSetOperations;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 import static com.tianji.common.constants.MqConstants.Exchange.LIKE_RECORD_EXCHANGE;
 import static com.tianji.common.constants.MqConstants.Key.LIKED_TIMES_KEY_TEMPLATE;
-import static com.tianji.remark.constants.RedisConstants.LIKES_BIZ_KEY_PREFIX;
+import static com.tianji.remark.constants.RedisConstants.LIKES_BIZ_KEY_TEMPLATE;
 import static com.tianji.remark.constants.RedisConstants.LIKES_TIMES_KEY_PREFIX;
 
 /**
@@ -51,12 +48,12 @@ public class LikedRecordServiceRedisImpl extends ServiceImpl<LikedRecordMapper, 
     @Override
     public void addLikeRecord(LikeRecordFormDTO likeRecordFormDTO) {
 
-        boolean succuess =likeRecordFormDTO.getLiked() ? like(likeRecordFormDTO) : unlike(likeRecordFormDTO);
-        if(!succuess){
+        boolean success =likeRecordFormDTO.getLiked() ? like(likeRecordFormDTO) : unlike(likeRecordFormDTO);
+        if(!success){
             return;
         }
         //统计点赞总数
-        String key =  LIKES_BIZ_KEY_PREFIX + likeRecordFormDTO.getBizId();
+        String key = StringUtils.format(LIKES_BIZ_KEY_TEMPLATE, likeRecordFormDTO.getBizType(), likeRecordFormDTO.getBizId());
         Long likeTimes  = redisTemplate.opsForSet().size(key);
         if(likeTimes == null){
             return;
@@ -67,12 +64,12 @@ public class LikedRecordServiceRedisImpl extends ServiceImpl<LikedRecordMapper, 
     }
 
     @Override
-    public Set<Long> isBizLiked(List<Long> bizIds) {
+    public Set<Long> isBizLiked(String bizType, List<Long> bizIds) {
         Long userId = UserContext.getUser();
         List<Object> objects = redisTemplate.executePipelined((RedisCallback<Object>) connection -> {
             StringRedisConnection src = (StringRedisConnection) connection;
             for (Long bizId : bizIds) {
-                src.sIsMember(LIKES_BIZ_KEY_PREFIX + bizId, String.valueOf(userId));
+                src.sIsMember(StringUtils.format(LIKES_BIZ_KEY_TEMPLATE, bizType, bizId), String.valueOf(userId));
             }
             return null;
         });
@@ -108,10 +105,12 @@ public class LikedRecordServiceRedisImpl extends ServiceImpl<LikedRecordMapper, 
                 list);
     }
 
+
+
     private boolean unlike(LikeRecordFormDTO likeRecordFormDTO) {
         Long userId = UserContext.getUser();
         //获取key
-        String key = LIKES_BIZ_KEY_PREFIX + likeRecordFormDTO.getBizId();
+        String key = StringUtils.format(LIKES_BIZ_KEY_TEMPLATE, likeRecordFormDTO.getBizType(), likeRecordFormDTO.getBizId());
         //执行SREM命令
         Long result = redisTemplate.opsForSet().remove(key, userId.toString());
         return result != null && result > 0;
@@ -120,7 +119,7 @@ public class LikedRecordServiceRedisImpl extends ServiceImpl<LikedRecordMapper, 
     private boolean like(LikeRecordFormDTO likeRecordFormDTO) {
         Long userId = UserContext.getUser();
         //获取key
-        String key = LIKES_BIZ_KEY_PREFIX + likeRecordFormDTO.getBizId();
+        String key = StringUtils.format(LIKES_BIZ_KEY_TEMPLATE, likeRecordFormDTO.getBizType(), likeRecordFormDTO.getBizId());
         //执行SADD命令
         Long result = redisTemplate.opsForSet().add(key, userId.toString());
         return result != null && result > 0;

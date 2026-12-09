@@ -3,6 +3,7 @@ package com.tianji.learning.service.impl;
 import cn.hutool.core.collection.CollUtil;
 import com.tianji.common.autoconfigure.mq.RabbitMqHelper;
 import com.tianji.common.constants.MqConstants;
+import com.tianji.common.exceptions.BadRequestException;
 import com.tianji.common.exceptions.BizIllegalException;
 import com.tianji.common.utils.BooleanUtils;
 import com.tianji.common.utils.DateUtils;
@@ -14,13 +15,16 @@ import com.tianji.learning.mapper.SignRecordMapper;
 import com.tianji.learning.mq.message.SignInMessage;
 import com.tianji.learning.service.ISignRecordService;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import lombok.Data;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.redis.connection.BitFieldSubCommands;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.time.Year;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -97,5 +101,38 @@ public class SignRecordServiceImpl extends ServiceImpl<SignRecordMapper, SignRec
             num >>>= 1;
         }
         return count;
+    }
+
+    @Override
+    public List<SignRecord> queryMySignRecords() {
+        Long userId = UserContext.getUser();
+        LocalDate now = LocalDate.now();
+        String key = RedisConstants
+                .SIGN_RECORD_KEY_PREFIX +  userId + now.format(DateUtils.SIGN_DATE_SUFFIX_FORMATTER);
+        String bits = redisTemplate.opsForValue().get(key);
+        if(bits == null){
+            return new ArrayList<>();
+        }
+        return getMonthSignRecord(bits,userId);
+    }
+
+    private List<SignRecord> getMonthSignRecord(String bits,Long userId) {
+        char[] chars = bits.toCharArray();
+        LocalDate now = LocalDate.now();
+        List<SignRecord> records = new ArrayList<>();
+        for (int i = 0; i < chars.length; i++) {
+            if(chars[i] == '1') {
+                LocalDate date  = LocalDate.of(now.getYear(),now.getMonth(),i+1);
+                //封装成一个SignRecord
+                SignRecord record = new SignRecord();
+                record.setUserId(userId);
+                record.setYear(Year.of(date.getYear()));   // 2026
+                record.setMonth(date.getMonthValue());      // 11
+                record.setDate(date);                       // 2026-11-01
+                record.setIsBackup(false);
+                records.add(record);
+            }
+        }
+        return records;
     }
 }

@@ -1,6 +1,7 @@
 package com.tianji.exam.domain.po;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.tianji.exam.constants.QuestionType;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.experimental.Accessors;
@@ -38,7 +39,7 @@ public class Question implements Serializable {
     /**
      * 题目类型，1：单选题，2：多选题，3：不定向选择题，4：判断题，5：主观题
      */
-    private Integer type;
+    private QuestionType type;
 
     /**
      * 1级课程分类id
